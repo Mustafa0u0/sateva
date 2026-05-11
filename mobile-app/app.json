@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Sateva Mobile",
+    "slug": "sateva-mobile",
+    "scheme": "satevamobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/sateva-logo.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A2540"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Sateva Mobile to access your location so your device registration can be completed."
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.sateva.mobile",
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "wireguard"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.sateva.mobile",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "satevamobile",
+              "host": "payments",
+              "pathPrefix": "/paypal/return"
+            },
+            {
+              "scheme": "satevamobile",
+              "host": "payments",
+              "pathPrefix": "/paypal/cancel"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    }
+  }
+}

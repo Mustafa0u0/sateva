@@ -1,0 +1,56 @@
+{
+  "name": "vpn-hotspot-portal",
+  "version": "1.0.0",
+  "description": "VPN Hotspot Portal with WireGuard integration",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "server:dev": "nodemon server/index.js",
+    "client:dev": "cd client && npm start",
+    "build": "cd client && npm run build",
+    "build:prod": "cd client && npm ci && npm run build",
+    "start": "node server/index.js",
+    "install:all": "npm install && cd client && npm install",
+    "install:prod": "npm ci && cd client && npm ci",
+    "migrate": "node server/scripts/migrate.js",
+    "setup:plans": "node server/scripts/create-default-plans.js",
+    "setup:complete": "npm run migrate && npm run setup:plans",
+    "deploy:prep": "npm run install:prod && npm run build:prod",
+    "deploy:vps": "bash scripts/vps-install.sh",
+    "test:connection": "node -e \"console.log('Testing database connection...'); require('./server/models/database').init().then(() => console.log('✓ Database OK')).catch(console.error)\"",
+    "setup:wireguard": "node server/scripts/setup-test-wg.js",
+    "cleanup:users": "node server/scripts/cleanup-duplicate-users.js",
+    "cleanup:database": "node server/scripts/cleanup-database.js",
+    "test:voucher-expiry": "node server/scripts/test-voucher-expiry.js",
+    "logs": "journalctl -u vpn-portal -f",
+    "status": "systemctl status vpn-portal nginx wg-quick@wg0",
+    "backup": "tar -czf backup-$(date +%Y%m%d_%H%M%S).tar.gz data/ .env"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "joi": "^17.11.0",
+    "jsonwebtoken": "^9.0.2",
+    "node-cron": "^3.0.3",
+    "pdfkit": "^0.17.2",
+    "qrcode": "^1.5.3",
+    "sqlite3": "^6.0.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "vpn",
+    "hotspot",
+    "wireguard",
+    "portal"
+  ],
+  "author": "VPN Portal Admin",
+  "license": "MIT"
+}

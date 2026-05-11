@@ -1,0 +1,95 @@
+const express = require('express');
+const {
+  createPlan,
+  getPlans,
+  updatePlan,
+  deletePlan,
+  createWGPeer,
+  getWGPeers,
+  updateWGPeer,
+  deleteWGPeer,
+  createVouchers,
+  getVouchers,
+  updateVoucher,
+  deleteVoucher,
+  disableVoucher,
+  getSessions,
+  updateSession,
+  deleteSession,
+  kickUser,
+  getAuditLogs,
+  getDashboardStats,
+  generateVouchersPDF,
+  generateAllVouchersPDF
+} = require('../controllers/adminController');
+const {
+  getMobileOverview,
+  getMobileUsers,
+  getMobileDevices,
+  getMobileOrders
+} = require('../controllers/mobileAdminController');
+const { authenticateToken, requireAdmin } = require('../middleware/auth');
+const database = require('../models/database');
+
+const router = express.Router();
+
+router.use(authenticateToken, requireAdmin);
+
+router.get('/dashboard', getDashboardStats);
+
+router.post('/plans', createPlan);
+router.get('/plans', getPlans);
+router.put('/plans/:planId', updatePlan);
+router.delete('/plans/:planId', deletePlan);
+
+// WireGuard Peers Management (replaces users)
+router.post('/wg-peers', createWGPeer);
+router.get('/wg-peers', getWGPeers);
+router.put('/wg-peers/:peerId', updateWGPeer);
+router.delete('/wg-peers/:peerId', deleteWGPeer);
+// Generate config for existing peer (download existing files)
+router.post('/wg-peers/:peerId/config', async (req, res) => {
+  try {
+    const { peerId } = req.params;
+    
+    const peer = await database.get('SELECT * FROM wg_peers WHERE id = ?', [peerId]);
+    if (!peer) {
+      return res.status(404).json({ error: 'WireGuard peer not found' });
+    }
+
+    res.json({
+      peer_id: peer.id,
+      qr_path: peer.qr_png_path,
+      conf_path: peer.conf_path,
+      ip_address: peer.ip_cidr
+    });
+  } catch (error) {
+    console.error('Get WG config error:', error);
+    res.status(500).json({ error: 'Failed to get WireGuard config' });
+  }
+});
+
+// Vouchers Management (full CRUD)
+router.post('/vouchers', createVouchers);
+router.get('/vouchers', getVouchers);
+router.put('/vouchers/:voucherId', updateVoucher);
+router.delete('/vouchers/:voucherId', deleteVoucher);
+router.patch('/vouchers/:voucherId/disable', disableVoucher);
+
+// PDF Generation for vouchers
+router.post('/vouchers/generate-pdf', generateVouchersPDF);
+router.get('/vouchers/generate-all-pdf', generateAllVouchersPDF);
+
+// Sessions Management (full CRUD)
+router.get('/sessions', getSessions);
+router.put('/sessions/:sessionId', updateSession);
+router.delete('/sessions/:sessionId', deleteSession);
+router.post('/sessions/:sessionId/kick', kickUser);
+
+router.get('/audit-logs', getAuditLogs);
+router.get('/mobile/overview', getMobileOverview);
+router.get('/mobile/users', getMobileUsers);
+router.get('/mobile/devices', getMobileDevices);
+router.get('/mobile/orders', getMobileOrders);
+
+module.exports = router;
