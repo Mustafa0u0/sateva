@@ -21,6 +21,7 @@
     "setup:wireguard": "node server/scripts/setup-test-wg.js",
     "cleanup:users": "node server/scripts/cleanup-duplicate-users.js",
     "cleanup:database": "node server/scripts/cleanup-database.js",
+    "cleanup:plans": "node server/scripts/cleanup-plans.js",
     "test:voucher-expiry": "node server/scripts/test-voucher-expiry.js",
     "logs": "journalctl -u vpn-portal -f",
     "status": "systemctl status vpn-portal nginx wg-quick@wg0",

@@ -55,6 +55,18 @@ const syncPackagesFromHotspot = async () => {
     );
   }
 
+  // Deactivate packages that are no longer returned by the hotspot API (deleted/archived plans)
+  const activePlanIds = plans.map((p) => p.id);
+  if (activePlanIds.length > 0) {
+    const placeholders = activePlanIds.map(() => '?').join(',');
+    await db.run(
+      `UPDATE packages SET active = 0, updated_at = CURRENT_TIMESTAMP WHERE hotspot_plan_id NOT IN (${placeholders})`,
+      activePlanIds
+    );
+  } else {
+    await db.run('UPDATE packages SET active = 0, updated_at = CURRENT_TIMESTAMP');
+  }
+
   return db.all('SELECT * FROM packages WHERE active = 1 ORDER BY price ASC, name ASC');
 };
 

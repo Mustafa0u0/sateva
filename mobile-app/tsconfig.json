@@ -19,7 +19,9 @@
   "include": [
     "App.tsx",
     "src/**/*.ts",
-    "src/**/*.tsx"
+    "src/**/*.tsx",
+    "modules/**/*.ts",
+    "modules/**/*.tsx"
   ],
   "extends": "expo/tsconfig.base"
 }

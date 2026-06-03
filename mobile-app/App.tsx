@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
   Animated,
   Easing,
   FlatList,
@@ -39,6 +40,7 @@ import {
   mobileApi
 } from './src/api/client';
 import { buildDevicePayload } from './src/device';
+import { WireGuard } from 'sateva-wireguard';
 import { SupportedLanguage, getTranslations, languageLocales, languageOptions } from './src/i18n';
 import { ResolvedLocation, captureResolvedLocation, formatLocationLabel } from './src/location';
 import {
@@ -97,7 +99,7 @@ const initialLoginForm: LoginFormState = {
   pin: ''
 };
 
-const logoSource = require('./assets/sateva-logo.jpg');
+const logoSource = require('./assets/sateva-mark.png');
 const PAYPAL_RETURN_URL = 'satevamobile://payments/paypal/return';
 const PAYPAL_CANCEL_URL = 'satevamobile://payments/paypal/cancel';
 
@@ -644,6 +646,8 @@ const App = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [statusMessage, setStatusMessage] = useState('');
   const [pendingProviderOrderId, setPendingProviderOrderId] = useState<string | null>(null);
+  const [vpnSetupOrderId, setVpnSetupOrderId] = useState<string | null>(null);
+  const [vpnTunnelState, setVpnTunnelState] = useState<string>('disconnected');
   const [lastLocation, setLastLocation] = useState<ResolvedLocation | null>(null);
   const [languageDialogVisible, setLanguageDialogVisible] = useState(false);
   const [packageSearch, setPackageSearch] = useState('');
@@ -880,6 +884,44 @@ const App = () => {
     void loadData();
   }, [session]);
 
+  // When the user returns from WireGuard, bring them back to VPN tab to activate internet
+  useEffect(() => {
+    if (!vpnSetupOrderId) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        setSelectedTab('vpn');
+      }
+    });
+    return () => subscription.remove();
+  }, [vpnSetupOrderId]);
+
+  // Poll WireGuard tunnel state every 3 s and log it to the Metro terminal
+  useEffect(() => {
+    if (!session) return;
+
+    const moduleAvailable = WireGuard.isAvailable();
+    console.log('[WireGuard] native module available:', moduleAvailable);
+    if (!moduleAvailable) {
+      console.warn('[WireGuard] Running in Expo Go — native tunnel is NOT active. Build a dev/production build to enable VPN.');
+      setVpnTunnelState('unavailable');
+      return;
+    }
+
+    const poll = async () => {
+      try {
+        const state = await WireGuard.getState();
+        setVpnTunnelState(state);
+        console.log('[WireGuard] tunnel state:', state, '| ip:', session?.device?.wireguard_ip_cidr ?? 'not provisioned');
+      } catch (e) {
+        console.warn('[WireGuard] getState error:', e instanceof Error ? e.message : e);
+      }
+    };
+
+    void poll();
+    const interval = setInterval(poll, 3000);
+    return () => clearInterval(interval);
+  }, [session]);
+
   const showFeedback = (message: string, tone: FeedbackTone = 'info') => {
     setFeedback({ visible: true, message, tone });
   };
@@ -900,7 +942,10 @@ const App = () => {
       showFeedback(error.message, 'error');
       return;
     }
-
+    if (error instanceof Error && error.message) {
+      showFeedback(error.message, 'error');
+      return;
+    }
     showFeedback(t.unexpectedError, 'error');
   };
 
@@ -920,6 +965,7 @@ const App = () => {
     setRegisterForm(initialRegisterForm);
     setLoginForm(initialLoginForm);
     setPendingProviderOrderId(null);
+    setVpnSetupOrderId(null);
     setLastLocation(null);
   };
 
@@ -1224,26 +1270,38 @@ const App = () => {
   const provisionVpn = async (orderId: string) => {
     setBusy(true);
     setStatusMessage(t.configureVpn);
+    console.log('[provisionVpn] start orderId:', orderId);
     try {
+      // 1. Ask backend to allocate a WireGuard IP and return the config file.
+      console.log('[provisionVpn] calling backend vpn-profile...');
       const response = await runAuthenticatedRequest((accessToken) =>
         mobileApi.provisionVpnProfile(accessToken, orderId)
       );
-      const canOpen = await Linking.canOpenURL('wireguard://');
-      if (!canOpen) {
-        showDialog({
-          title: t.vpnMissing,
-          body: t.vpnMissingBody,
-          primaryLabel: t.ok,
-          onPrimary: closeDialog
-        });
-        return;
-      }
+      console.log('[provisionVpn] backend success — ip_cidr:', response.profile.ip_cidr);
 
-      await Linking.openURL(response.profile.wireguard_deeplink);
+      // 2. Refresh session so wireguard_ip_cidr is visible in the UI immediately.
       await refreshProfileSession();
       await refreshCatalogAndPurchases();
+
+      // 3. Load the config into the iOS Network Extension.
+      //    On first run iOS shows "Add VPN Configuration?" — user must tap Allow.
+      //    If this fails the IP is already allocated; user can retry without re-provisioning.
+      console.log('[provisionVpn] calling WireGuard.configure() — module available:', WireGuard.isAvailable());
+      try {
+        await WireGuard.configure(response.profile.config_content);
+        console.log('[provisionVpn] WireGuard.configure() succeeded');
+      } catch (configError) {
+        console.error('[provisionVpn] WireGuard.configure() failed:', configError instanceof Error ? configError.message : configError);
+        handleError(configError);
+      }
+
+      // 4. Mark this order as VPN-ready so "Activate Internet" card appears.
+      setVpnSetupOrderId(orderId);
+      setSelectedTab('vpn');
       showFeedback(t.configureVpn, 'success');
+      console.log('[provisionVpn] complete — vpnSetupOrderId set');
     } catch (error) {
+      console.error('[provisionVpn] error:', error instanceof Error ? error.message : error);
       handleError(error);
     } finally {
       setBusy(false);
@@ -1251,20 +1309,56 @@ const App = () => {
   };
 
   const activateInternet = async (orderId: string) => {
+    if (!hasVpnProfile) {
+      console.warn('[activateInternet] blocked — no VPN profile (wireguard_ip_cidr missing)');
+      showFeedback('Configure VPN first before activating internet.', 'error');
+      setSelectedTab('vpn');
+      return;
+    }
     setBusy(true);
     setStatusMessage(t.activateInternet);
+    console.log('[activateInternet] start orderId:', orderId, '| ip:', session?.device?.wireguard_ip_cidr);
     try {
+      // 1. Tell the hotspot to authorize this device's WireGuard IP in the firewall.
+      console.log('[activateInternet] calling backend activate...');
       const response = await runAuthenticatedRequest((accessToken) =>
         mobileApi.activatePurchase(accessToken, orderId)
       );
+      console.log('[activateInternet] backend activated — session expires_at:', response.session.expires_at, '| remaining_time:', response.session.remaining_time, 's');
+
+      // 2. Bring the tunnel up now that the firewall rule exists.
+      console.log('[activateInternet] calling WireGuard.connect() — module available:', WireGuard.isAvailable());
+      try {
+        await WireGuard.connect();
+        const state = await WireGuard.getState();
+        setVpnTunnelState(state);
+        console.log('[activateInternet] WireGuard.connect() done — tunnel state:', state);
+      } catch (connectError) {
+        console.error('[activateInternet] WireGuard.connect() failed:', connectError instanceof Error ? connectError.message : connectError);
+        if (connectError instanceof Error && connectError.message?.includes('PERMISSION_REQUIRED')) {
+          showDialog({
+            title: 'VPN permission needed',
+            body: 'Allow the VPN configuration in the system dialog, then tap "Activate Internet" again.',
+            primaryLabel: t.ok,
+            onPrimary: closeDialog
+          });
+        } else {
+          // Session is active — surface the tunnel error but don't block the usage screen.
+          handleError(connectError);
+        }
+      }
+
       setUsage((current) => ({
         ...current,
         [orderId]: response.session
       }));
+      setVpnSetupOrderId(null);
       await refreshCatalogAndPurchases();
       setSelectedTab('usage');
       showFeedback(t.activateInternet, 'success');
+      console.log('[activateInternet] complete');
     } catch (error) {
+      console.error('[activateInternet] error:', error instanceof Error ? error.message : error);
       handleError(error);
     } finally {
       setBusy(false);
@@ -1390,12 +1484,12 @@ const App = () => {
     <View style={styles.authScreenWrap}>
       <AppCard variant="hero" style={styles.authSimpleCard}>
         <LinearGradient
-          colors={[...theme.custom.palette.heroGradient]}
+          colors={theme.custom.mode === 'dark' ? ['#0A1B2E', '#11263F'] : ['#0E2544', '#1E5299']}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.authSimpleGradient}
+          end={{ x: 0.8, y: 1 }}
+          style={styles.wlcHeroZone}
         >
-          <View style={styles.cornerControls}>
+          <View style={[styles.cornerControls, styles.wlcCornerRow]}>
             <LanguageButton
               theme={theme}
               value={language}
@@ -1404,43 +1498,33 @@ const App = () => {
             />
             <ThemeToggle theme={theme} value={themeMode} onChange={setThemeMode} lightLabel={t.lightMode} darkLabel={t.darkMode} />
           </View>
-          <View style={styles.authSimpleBrand}>
+          <View style={styles.wlcLogoWrap}>
             <Animated.View
-              style={[
-                styles.heroLogoWrap,
-                {
-                  transform: [
-                    {
-                      translateY: logoBob.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [0, -6]
-                      })
-                    }
-                  ]
-                }
-              ]}
+              style={{
+                transform: [{
+                  translateY: logoBob.interpolate({ inputRange: [0, 1], outputRange: [0, -8] })
+                }]
+              }}
             >
-              <Image source={logoSource} style={styles.heroLogo} />
+              <View style={styles.wlcLogoRing}>
+                <Image source={logoSource} style={styles.wlcLogoImg} />
+              </View>
             </Animated.View>
+            <Text style={styles.wlcHeroName}>{t.appName}</Text>
           </View>
-          <AuthBadge theme={theme} label={t.authEyebrow} />
-          <Text variant="titleLarge" style={styles.portalName}>
-            {t.appName}
-          </Text>
-          <Text variant="displayMedium" style={[styles.heroTitle, styles.centerText]}>
+        </LinearGradient>
+        <View style={[styles.wlcContentZone, { backgroundColor: theme.custom.palette.surface }]}>
+          <Text variant="headlineMedium" style={[styles.wlcHeadline, { color: theme.custom.palette.textPrimary }]}>
             {t.welcomeTitle}
           </Text>
-          <Text variant="bodyLarge" style={[styles.heroBody, styles.centerText, { color: theme.custom.palette.textSecondary }]}>
+          <Text variant="bodyMedium" style={[styles.wlcSubtitle, { color: theme.custom.palette.textSecondary }]}>
             {t.welcomeBody}
           </Text>
-          <View style={[styles.heroSignalRow, styles.centeredStatusRow]}>
-            <StatusBadge label={t.clearFlowTitle} tone="accent" />
-          </View>
-          <View style={styles.authSimpleActions}>
+          <View style={styles.wlcBtnStack}>
             <AppButton label={t.signIn} onPress={() => setAuthScreen('login')} />
             <AppButton label={t.createAccount} onPress={() => setAuthScreen('register')} variant="secondary" />
           </View>
-        </LinearGradient>
+        </View>
       </AppCard>
     </View>
   );
@@ -1448,12 +1532,13 @@ const App = () => {
   const renderLoginScreen = () => (
     <View style={styles.authScreenWrap}>
       <AppCard variant="hero" style={styles.authSimpleCard}>
-        <LinearGradient
-          colors={[...theme.custom.palette.heroGradient]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.authSimpleGradient}
-        >
+        <View style={[styles.lgnTopBar, { borderBottomColor: theme.custom.palette.border }]}>
+          <View style={styles.lgnTopBrand}>
+            <View style={[styles.lgnTopLogoBox, { backgroundColor: theme.custom.palette.primarySoft }]}>
+              <Image source={logoSource} style={styles.lgnTopLogoImg} />
+            </View>
+            <Text style={[styles.lgnTopName, { color: theme.custom.palette.textMuted }]}>{t.appName}</Text>
+          </View>
           <View style={styles.cornerControls}>
             <LanguageButton
               theme={theme}
@@ -1463,20 +1548,16 @@ const App = () => {
             />
             <ThemeToggle theme={theme} value={themeMode} onChange={setThemeMode} lightLabel={t.lightMode} darkLabel={t.darkMode} />
           </View>
-          <View style={styles.authSimpleBrand}>
-            <View style={styles.authLogoWrap}>
-              <Image source={logoSource} style={styles.authLogo} />
-            </View>
+        </View>
+        <View style={styles.lgnFormArea}>
+          <View style={styles.lgnFormHeader}>
+            <Text variant="headlineMedium" style={[styles.lgnTitle, { color: theme.custom.palette.textPrimary }]}>
+              {t.loginTitle}
+            </Text>
+            <Text variant="bodyMedium" style={[styles.lgnSubtitle, { color: theme.custom.palette.textSecondary }]}>
+              {t.loginBody}
+            </Text>
           </View>
-          <Text variant="titleLarge" style={styles.portalName}>
-            {t.appName}
-          </Text>
-          <Text variant="displayMedium" style={[styles.authTitle, styles.centerText]}>
-            {t.loginTitle}
-          </Text>
-          <Text variant="bodyLarge" style={[styles.authBody, styles.centerText, { color: theme.custom.palette.textSecondary }]}>
-            {t.loginBody}
-          </Text>
           <View style={styles.authFormWrap}>
             <AppTextField
               label={t.phone}
@@ -1504,7 +1585,7 @@ const App = () => {
               <AppButton label={t.back} onPress={() => setAuthScreen('welcome')} variant="ghost" />
             </View>
           </View>
-        </LinearGradient>
+        </View>
       </AppCard>
 
       <Pressable onPress={() => setAuthScreen('register')} style={styles.textLinkWrap}>
@@ -1517,43 +1598,33 @@ const App = () => {
 
   const renderRegisterScreen = () => (
     <View style={styles.pageStack}>
-      <AppCard variant="hero" style={styles.authPanel}>
-        <LinearGradient
-          colors={[...theme.custom.palette.heroGradient]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.authGradient}
-        >
-          <View style={styles.authHeaderRow}>
-            <AuthBadge theme={theme} label={t.authEyebrow} />
-            <View style={styles.cornerControls}>
-              <LanguageButton
-                theme={theme}
-                value={language}
-                onPress={() => setLanguageDialogVisible(true)}
-                label={t.preferredLanguage}
-              />
-              <ThemeToggle theme={theme} value={themeMode} onChange={setThemeMode} lightLabel={t.lightMode} darkLabel={t.darkMode} />
+      <View style={[styles.regHeader, { backgroundColor: theme.custom.palette.surface, borderColor: theme.custom.palette.border }]}>
+        <View style={styles.regHeaderTop}>
+          <View style={styles.regHeaderBrand}>
+            <View style={[styles.lgnTopLogoBox, { backgroundColor: theme.custom.palette.primarySoft }]}>
+              <Image source={logoSource} style={styles.lgnTopLogoImg} />
             </View>
-          </View>
-          <View style={styles.authBrandRow}>
-            <View style={styles.authLogoWrap}>
-              <Image source={logoSource} style={styles.authLogo} />
-            </View>
-            <View style={styles.authBrandText}>
-              <Text variant="titleMedium" style={[styles.heroBrandKicker, { color: theme.custom.palette.primary }]}>
-                {t.appName}
-              </Text>
-              <Text variant="displayMedium" style={styles.authTitle}>
+            <View style={styles.regHeaderText}>
+              <Text style={[styles.lgnTopName, { color: theme.custom.palette.primary }]}>{t.appName}</Text>
+              <Text variant="headlineSmall" style={[styles.regTitle, { color: theme.custom.palette.textPrimary }]}>
                 {t.registerTitle}
               </Text>
             </View>
           </View>
-          <Text variant="bodyLarge" style={[styles.authBody, { color: theme.custom.palette.textSecondary }]}>
-            {t.registerBody}
-          </Text>
-        </LinearGradient>
-      </AppCard>
+          <View style={styles.cornerControls}>
+            <LanguageButton
+              theme={theme}
+              value={language}
+              onPress={() => setLanguageDialogVisible(true)}
+              label={t.preferredLanguage}
+            />
+            <ThemeToggle theme={theme} value={themeMode} onChange={setThemeMode} lightLabel={t.lightMode} darkLabel={t.darkMode} />
+          </View>
+        </View>
+        <Text variant="bodyMedium" style={[styles.regSubtitle, { color: theme.custom.palette.textSecondary }]}>
+          {t.registerBody}
+        </Text>
+      </View>
 
       <AppCard variant="default">
         <SectionHeader theme={theme} title={t.accountInfo} body={t.deviceLinked} />
@@ -1609,9 +1680,6 @@ const App = () => {
           secureTextEntry
           error={fieldErrors.confirm_pin}
         />
-        <Divider style={styles.divider} />
-        <SectionHeader theme={theme} title={t.preferredLanguage} body={t.profileBody} />
-        <DetailRow theme={theme} label={t.preferredLanguage} value={language.toUpperCase()} />
       </AppCard>
 
       <AppCard variant="subtle">
@@ -1666,6 +1734,7 @@ const App = () => {
             label={t.locationConsent}
             checked={registerForm.acceptLocation}
             onPress={() => setRegisterForm((current) => ({ ...current, acceptLocation: !current.acceptLocation }))}
+            error={fieldErrors.location}
           />
         </View>
         <View style={styles.formActions}>
@@ -1686,45 +1755,45 @@ const App = () => {
     <View style={styles.pageStack}>
       <AppCard variant="hero" style={styles.heroCard}>
         <LinearGradient
-          colors={[...theme.custom.palette.heroGradient]}
+          colors={theme.custom.mode === 'dark' ? ['#0A1B2E', '#11263F'] : ['#0E2544', '#1E5299']}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroGradient}
+          end={{ x: 1, y: 1.2 }}
+          style={styles.innerHeroGradient}
         >
-          <View style={styles.dashboardHeader}>
-            <View style={styles.dashboardIdentity}>
-              <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }} numberOfLines={1}>
-                {t.home}
-              </Text>
-              <Text variant="titleLarge" numberOfLines={1}>
+          <View style={styles.innerHeroTop}>
+            <View style={styles.innerGreetBlock}>
+              <Text style={styles.innerGreetLabel}>{t.home}</Text>
+              <Text style={styles.innerGreetName} numberOfLines={1}>
                 {session?.user.full_name}
               </Text>
             </View>
-            <View style={styles.heroLogoMiniWrap}>
-              <Image source={logoSource} style={styles.heroLogoMini} />
+            <View style={styles.innerHeroLogoBox}>
+              <Image source={logoSource} style={styles.innerHeroLogoImg} />
             </View>
           </View>
-          <View style={styles.metricsRow}>
-            <MetricCard icon="wifi" label={t.packages} value={String(packages.length)} />
-            <MetricCard icon="shield-lock-outline" label={t.vpn} value={hasVpnProfile ? '1' : '0'} />
-            <MetricCard icon="chart-box-outline" label={t.usage} value={String(activeUsageCount)} />
-          </View>
-          <View style={[styles.heroSummaryPanel, { backgroundColor: theme.custom.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.82)' }]}>
-            <View style={styles.heroSummaryBlock}>
-              <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }}>
-                {t.currentLocation}
-              </Text>
-              <Text variant="titleMedium" numberOfLines={2} style={styles.heroSummaryValue}>
-                {locationLabel}
-              </Text>
+          <View style={styles.innerStatsRow}>
+            <View style={styles.innerStatCell}>
+              <Text style={styles.innerStatValue}>{String(packages.length)}</Text>
+              <Text style={styles.innerStatLabel}>{t.packages}</Text>
             </View>
-            <View style={[styles.heroProgressBadge, { backgroundColor: theme.custom.palette.primarySoft }]}>
-              <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }}>
-                {t.clearFlowTitle}
-              </Text>
-              <Text variant="titleMedium" style={{ color: theme.custom.palette.primary }}>
-                {`${setupProgress}/4`}
-              </Text>
+            <View style={styles.innerStatDivider} />
+            <View style={styles.innerStatCell}>
+              <Text style={styles.innerStatValue}>{hasVpnProfile ? '1' : '0'}</Text>
+              <Text style={styles.innerStatLabel}>{t.vpn}</Text>
+            </View>
+            <View style={styles.innerStatDivider} />
+            <View style={styles.innerStatCell}>
+              <Text style={styles.innerStatValue}>{String(activeUsageCount)}</Text>
+              <Text style={styles.innerStatLabel}>{t.usage}</Text>
+            </View>
+          </View>
+          <View style={styles.innerHeroFooter}>
+            <View style={styles.innerLocChip}>
+              <Icon source="map-marker-outline" size={12} color="rgba(255,255,255,0.55)" />
+              <Text style={styles.innerLocText} numberOfLines={1}>{locationLabel}</Text>
+            </View>
+            <View style={[styles.innerProgressChip, { backgroundColor: theme.custom.palette.primarySoft }]}>
+              <Text style={[styles.innerProgressText, { color: theme.custom.palette.primary }]}>{`${setupProgress}/4`}</Text>
             </View>
           </View>
         </LinearGradient>
@@ -1787,23 +1856,23 @@ const App = () => {
       <View style={styles.pageStack}>
         <AppCard variant="hero" style={styles.catalogHeroCard}>
           <LinearGradient
-            colors={[...theme.custom.palette.heroGradient]}
+            colors={theme.custom.mode === 'dark' ? ['#0A1B2E', '#11263F'] : ['#0E2544', '#1E5299']}
             start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+            end={{ x: 1, y: 1.2 }}
             style={styles.catalogHeroGradient}
           >
             <View style={styles.catalogHeroHeader}>
               <View style={styles.catalogHeroText}>
-                <Text variant="displayMedium">{t.packagesTitle}</Text>
-                <Text variant="bodyLarge" style={{ color: theme.custom.palette.textSecondary }}>
+                <Text variant="displayMedium" style={{ color: '#FFFFFF' }}>{t.packagesTitle}</Text>
+                <Text variant="bodyLarge" style={{ color: 'rgba(255,255,255,0.65)' }}>
                   {t.packagesBody}
                 </Text>
               </View>
               <Pressable
                 onPress={refreshCatalogAndPurchases}
-                style={[styles.catalogRefreshButton, { backgroundColor: theme.custom.palette.primarySoft, borderColor: theme.custom.palette.borderStrong }]}
+                style={[styles.catalogRefreshButton, { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.2)' }]}
               >
-                <Icon source="refresh" size={20} color={theme.custom.palette.primary} />
+                <Icon source="refresh" size={20} color="rgba(255,255,255,0.85)" />
               </Pressable>
             </View>
 
@@ -1949,51 +2018,128 @@ const App = () => {
 
   const renderVpn = () => (
     <View style={styles.pageStack}>
-      <AppCard variant="default">
-        <SectionHeader theme={theme} title={t.vpnTitle} body={t.vpnBody} />
-        <View style={styles.deviceStatusRow}>
-          <StatusBadge label={session?.device.wireguard_ip_cidr || t.notConfigured} tone={hasVpnProfile ? 'success' : 'neutral'} />
-        </View>
+      <AppCard variant="hero" style={styles.heroCard}>
+        <LinearGradient
+          colors={theme.custom.mode === 'dark' ? ['#0A1B2E', '#11263F'] : ['#0E2544', '#1E5299']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1.2 }}
+          style={styles.innerHeroGradient}
+        >
+          <View style={styles.innerHeroTop}>
+            <View style={styles.innerGreetBlock}>
+              <Text style={styles.innerGreetLabel}>{t.vpn}</Text>
+              <Text style={styles.innerGreetName} numberOfLines={1}>
+                {session?.device.wireguard_ip_cidr || t.notConfigured}
+              </Text>
+            </View>
+            <View style={[styles.innerHeroLogoBox, { backgroundColor: hasVpnProfile ? 'rgba(52,197,142,0.2)' : 'rgba(255,255,255,0.08)' }]}>
+              <Icon source="shield-lock-outline" size={26} color={hasVpnProfile ? '#3CC58E' : 'rgba(255,255,255,0.4)'} />
+            </View>
+          </View>
+          <View style={styles.innerHeroFooter}>
+            <View style={styles.innerLocChip}>
+              <View style={[styles.vpnStatusDot, {
+                backgroundColor:
+                  vpnTunnelState === 'connected' ? '#3CC58E' :
+                  vpnTunnelState === 'connecting' || vpnTunnelState === 'disconnecting' ? '#F5A623' :
+                  vpnTunnelState === 'error' ? '#E53E3E' :
+                  'rgba(255,255,255,0.3)'
+              }]} />
+              <Text style={styles.innerLocText}>
+                {vpnTunnelState === 'connected' ? 'Tunnel connected' :
+                 vpnTunnelState === 'connecting' ? 'Connecting…' :
+                 vpnTunnelState === 'disconnecting' ? 'Disconnecting…' :
+                 vpnTunnelState === 'error' ? 'Tunnel error' :
+                 vpnTunnelState === 'unavailable' ? 'Native module unavailable (Expo Go)' :
+                 hasVpnProfile ? 'IP assigned — tunnel not started' :
+                 t.vpnBody}
+              </Text>
+            </View>
+          </View>
+        </LinearGradient>
       </AppCard>
 
-      {sortedPurchases.length ? (
-        <>
-          {pendingApprovalPurchases.map((purchase) => (
-            <AppCard key={purchase.id} variant="default">
-              <View style={styles.purchasePreviewHeader}>
-                <View style={styles.purchasePreviewText}>
-                  <Text variant="titleLarge">{purchase.package_name}</Text>
-                  <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }}>
-                    {formatLocalizedDateTime(purchase.created_at, language)}
-                  </Text>
-                </View>
-                <StatusBadge label={translatePurchaseStatus(purchase.status, t)} tone={getStatusTone(purchase.status)} />
-              </View>
-              <View style={styles.actionRow}>
-                <AppButton label={t.confirmPayment} onPress={capturePendingPayment} />
-              </View>
-            </AppCard>
-          ))}
+      {/* Step 2: Activate internet — shown as primary action after VPN is provisioned */}
+      {vpnSetupOrderId ? (
+        <AppCard variant="default">
+          <View style={styles.vpnStepBar}>
+            <View style={[styles.vpnStepChip, { backgroundColor: `${theme.custom.palette.success}1A` }]}>
+              <Icon source="check-circle-outline" size={14} color={theme.custom.palette.success} />
+              <Text variant="labelMedium" style={{ color: theme.custom.palette.success }}>{t.configureVpn}</Text>
+            </View>
+            <View style={[styles.vpnStepLine, { backgroundColor: theme.custom.palette.border }]} />
+            <View style={[styles.vpnStepChip, { backgroundColor: theme.custom.palette.primarySoft }]}>
+              <Icon source="lightning-bolt" size={14} color={theme.custom.palette.primary} />
+              <Text variant="labelMedium" style={{ color: theme.custom.palette.primary }}>{t.activateInternet}</Text>
+            </View>
+          </View>
+          <Text variant="titleLarge" style={{ marginTop: spacing[1] }}>
+            {'Ready to activate'}
+          </Text>
+          <Text variant="bodyMedium" style={{ color: theme.custom.palette.textSecondary, marginTop: 6 }}>
+            {'Your VPN tunnel is configured. Tap below to start your internet session.'}
+          </Text>
+          <View style={[styles.actionRow, { marginTop: spacing[2] }]}>
+            <AppButton label={t.activateInternet} onPress={() => activateInternet(vpnSetupOrderId)} />
+            <AppButton
+              label={t.configureVpn}
+              variant="ghost"
+              icon="refresh"
+              onPress={() => {
+                const p = vpnReadyPurchases.find((x) => x.id === vpnSetupOrderId);
+                if (p) void provisionVpn(p.id);
+                else setVpnSetupOrderId(null);
+              }}
+            />
+          </View>
+        </AppCard>
+      ) : null}
 
-          {vpnReadyPurchases.map((purchase) => (
-            <AppCard key={purchase.id} variant="default">
-              <View style={styles.purchasePreviewHeader}>
-                <View style={styles.purchasePreviewText}>
-                  <Text variant="titleLarge">{purchase.package_name}</Text>
-                  <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }}>
-                    {`${t.voucherLabel}: ${purchase.voucher_code || t.pendingLabel}`}
-                  </Text>
-                </View>
-                <StatusBadge label={translatePurchaseStatus(purchase.status, t)} tone={getStatusTone(purchase.status)} />
+      {/* Pending payment purchases */}
+      {pendingApprovalPurchases.map((purchase) => (
+        <AppCard key={purchase.id} variant="default">
+          <View style={styles.purchasePreviewHeader}>
+            <View style={styles.purchasePreviewText}>
+              <Text variant="titleLarge">{purchase.package_name}</Text>
+              <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }}>
+                {formatLocalizedDateTime(purchase.created_at, language)}
+              </Text>
+            </View>
+            <StatusBadge label={translatePurchaseStatus(purchase.status, t)} tone={getStatusTone(purchase.status)} />
+          </View>
+          <View style={styles.actionRow}>
+            <AppButton label={t.confirmPayment} onPress={capturePendingPayment} />
+          </View>
+        </AppCard>
+      ))}
+
+      {/* VPN-ready purchases — hide the one already shown in the guided card above */}
+      {vpnReadyPurchases
+        .filter((p) => p.id !== vpnSetupOrderId)
+        .map((purchase) => (
+          <AppCard key={purchase.id} variant="default">
+            <View style={styles.purchasePreviewHeader}>
+              <View style={styles.purchasePreviewText}>
+                <Text variant="titleLarge">{purchase.package_name}</Text>
+                <Text variant="bodySmall" style={{ color: theme.custom.palette.textMuted }}>
+                  {`${t.voucherLabel}: ${purchase.voucher_code || t.pendingLabel}`}
+                </Text>
               </View>
-              <View style={styles.actionRow}>
-                <AppButton label={t.configureVpn} onPress={() => provisionVpn(purchase.id)} />
-                <AppButton label={t.activateInternet} onPress={() => activateInternet(purchase.id)} variant="secondary" />
-              </View>
-            </AppCard>
-          ))}
-        </>
-      ) : (
+              <StatusBadge label={translatePurchaseStatus(purchase.status, t)} tone={getStatusTone(purchase.status)} />
+            </View>
+            <View style={styles.actionRow}>
+              <AppButton label={t.configureVpn} onPress={() => provisionVpn(purchase.id)} />
+              <AppButton
+                label={t.activateInternet}
+                onPress={() => activateInternet(purchase.id)}
+                variant="secondary"
+                disabled={!hasVpnProfile}
+              />
+            </View>
+          </AppCard>
+        ))}
+
+      {!sortedPurchases.length && !vpnSetupOrderId ? (
         <EmptyState
           icon="shield-lock-outline"
           title={t.noPurchases}
@@ -2001,14 +2147,34 @@ const App = () => {
           actionLabel={t.openPackages}
           onAction={() => setSelectedTab('packages')}
         />
-      )}
+      ) : null}
     </View>
   );
 
   const renderUsage = () => (
     <View style={styles.pageStack}>
-      <AppCard variant="default">
-        <SectionHeader theme={theme} title={t.usageTitle} body={t.usageBody} />
+      <AppCard variant="hero" style={styles.heroCard}>
+        <LinearGradient
+          colors={theme.custom.mode === 'dark' ? ['#0A1B2E', '#11263F'] : ['#0E2544', '#1E5299']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1.2 }}
+          style={styles.innerHeroGradient}
+        >
+          <View style={styles.innerHeroTop}>
+            <View style={styles.innerGreetBlock}>
+              <Text style={styles.innerGreetLabel}>{t.usage}</Text>
+              <Text style={styles.innerGreetName}>{t.usageTitle}</Text>
+            </View>
+            <View style={[styles.innerHeroLogoBox, { backgroundColor: activeUsageCount > 0 ? 'rgba(110,166,228,0.2)' : 'rgba(255,255,255,0.08)' }]}>
+              <Icon source="chart-box-outline" size={26} color={activeUsageCount > 0 ? '#79B6F0' : 'rgba(255,255,255,0.4)'} />
+            </View>
+          </View>
+          <View style={styles.innerHeroFooter}>
+            <View style={styles.innerLocChip}>
+              <Text style={styles.innerLocText}>{t.usageBody}</Text>
+            </View>
+          </View>
+        </LinearGradient>
       </AppCard>
 
       {usageReadyPurchases.length ? (
@@ -2081,6 +2247,27 @@ const App = () => {
 
   const renderProfile = () => (
     <View style={styles.pageStack}>
+      <AppCard variant="hero" style={styles.heroCard}>
+        <LinearGradient
+          colors={theme.custom.mode === 'dark' ? ['#0A1B2E', '#11263F'] : ['#0E2544', '#1E5299']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1.2 }}
+          style={styles.profileHeroGradient}
+        >
+          <View style={styles.profileHeroRow}>
+            <View style={styles.profileAvatar}>
+              <Text style={styles.profileAvatarInitials}>
+                {(session?.user.full_name || '?').trim().split(' ').filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase()}
+              </Text>
+            </View>
+            <View style={styles.profileHeroInfo}>
+              <Text style={styles.profileHeroName} numberOfLines={1}>{session?.user.full_name}</Text>
+              <Text style={styles.profileHeroPhone}>{session?.user.phone}</Text>
+            </View>
+          </View>
+        </LinearGradient>
+      </AppCard>
+
       <AppCard variant="default">
         <SectionHeader theme={theme} title={t.profileTitle} body={t.profileBody} />
         <AppTextField
@@ -2181,30 +2368,23 @@ const App = () => {
 
   const renderAppShell = () => (
     <View style={styles.appShell}>
-      <View style={styles.appHeader}>
+      <View style={[styles.appHeader, { borderBottomColor: theme.custom.palette.border }]}>
         <View style={styles.appHeaderBrand}>
-          <View style={styles.appHeaderLogoWrap}>
+          <View style={[styles.appHeaderLogoWrap, { backgroundColor: theme.custom.palette.primarySoft }]}>
             <Image source={logoSource} style={styles.appHeaderLogo} />
           </View>
-          <View style={styles.appHeaderText}>
-            <Text variant="bodySmall" numberOfLines={1} style={{ color: theme.custom.palette.textMuted }}>
-              {t.appName}
-            </Text>
-            <Text variant="titleLarge" numberOfLines={1} style={styles.appHeaderTitle}>
-              {tabItems.find((tab) => tab.key === selectedTab)?.label || t.home}
-            </Text>
-          </View>
+          <Text variant="headlineSmall" numberOfLines={1} style={[styles.appHeaderTitle, { color: theme.custom.palette.textPrimary, fontWeight: '800', letterSpacing: -0.4 }]}>
+            {tabItems.find((tab) => tab.key === selectedTab)?.label || t.home}
+          </Text>
         </View>
-        <View style={styles.headerRight}>
-          <View style={styles.cornerControls}>
-            <LanguageButton
-              theme={theme}
-              value={language}
-              onPress={() => setLanguageDialogVisible(true)}
-              label={t.preferredLanguage}
-            />
-            <ThemeToggle theme={theme} value={themeMode} onChange={setThemeMode} lightLabel={t.lightMode} darkLabel={t.darkMode} />
-          </View>
+        <View style={styles.cornerControls}>
+          <LanguageButton
+            theme={theme}
+            value={language}
+            onPress={() => setLanguageDialogVisible(true)}
+            label={t.preferredLanguage}
+          />
+          <ThemeToggle theme={theme} value={themeMode} onChange={setThemeMode} lightLabel={t.lightMode} darkLabel={t.darkMode} />
         </View>
       </View>
 
@@ -2338,11 +2518,12 @@ const styles = StyleSheet.create({
   appHeader: {
     paddingHorizontal: spacing[3],
     paddingTop: spacing[2],
-    paddingBottom: spacing[1],
+    paddingBottom: spacing[2],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 12
+    gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth
   },
   appHeaderBrand: {
     flex: 1,
@@ -2988,6 +3169,318 @@ const styles = StyleSheet.create({
   pkgStatDivider: {
     width: 1,
     height: 20
+  },
+  // Welcome screen
+  wlcHeroZone: {
+    paddingHorizontal: spacing[3],
+    paddingTop: spacing[2],
+    paddingBottom: spacing[4],
+    gap: spacing[2],
+    alignItems: 'center'
+  },
+  wlcCornerRow: {
+    alignSelf: 'flex-end'
+  },
+  wlcLogoWrap: {
+    alignItems: 'center',
+    gap: 14,
+    marginTop: spacing[2],
+    marginBottom: spacing[1]
+  },
+  wlcLogoRing: {
+    width: 100,
+    height: 100,
+    borderRadius: 34,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.28)',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  wlcLogoImg: {
+    width: 66,
+    height: 66,
+    borderRadius: 22
+  },
+  wlcHeroName: {
+    fontSize: typography.title,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.82)',
+    letterSpacing: 0.3
+  },
+  wlcContentZone: {
+    paddingHorizontal: spacing[3],
+    paddingTop: spacing[3],
+    paddingBottom: spacing[3]
+  },
+  wlcHeadline: {
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    lineHeight: 34
+  },
+  wlcSubtitle: {
+    marginTop: 10,
+    lineHeight: 22
+  },
+  wlcBtnStack: {
+    gap: spacing[1],
+    marginTop: spacing[2]
+  },
+  // Login screen
+  lgnTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    borderBottomWidth: StyleSheet.hairlineWidth
+  },
+  lgnTopBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10
+  },
+  lgnTopLogoBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  lgnTopLogoImg: {
+    width: 26,
+    height: 26,
+    borderRadius: 9
+  },
+  lgnTopName: {
+    fontSize: typography.label,
+    fontWeight: '700',
+    letterSpacing: 0.2
+  },
+  lgnFormArea: {
+    paddingHorizontal: spacing[3],
+    paddingTop: spacing[3],
+    paddingBottom: spacing[3],
+    gap: spacing[1]
+  },
+  lgnFormHeader: {
+    marginBottom: spacing[1],
+    gap: 6
+  },
+  lgnTitle: {
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    lineHeight: 34
+  },
+  lgnSubtitle: {
+    lineHeight: 22
+  },
+  // Register screen
+  regHeader: {
+    borderRadius: radii.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing[3],
+    gap: spacing[1],
+    shadowColor: '#0F2040',
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4
+  },
+  regHeaderTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12
+  },
+  regHeaderBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1
+  },
+  regHeaderText: {
+    flex: 1,
+    gap: 2
+  },
+  regTitle: {
+    fontWeight: '800',
+    letterSpacing: -0.4
+  },
+  regSubtitle: {
+    lineHeight: 21,
+    marginTop: 4
+  },
+  // Shared inner hero (Home, VPN, Usage, Profile)
+  innerHeroGradient: {
+    padding: spacing[3],
+    gap: spacing[2]
+  },
+  innerHeroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start'
+  },
+  innerGreetBlock: {
+    flex: 1,
+    gap: 4,
+    marginRight: 12
+  },
+  innerGreetLabel: {
+    fontSize: typography.label,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.5)',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase'
+  },
+  innerGreetName: {
+    fontSize: typography.h2,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    lineHeight: 32
+  },
+  innerHeroLogoBox: {
+    width: 50,
+    height: 50,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  innerHeroLogoImg: {
+    width: 32,
+    height: 32,
+    borderRadius: 11
+  },
+  innerStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: radii.md,
+    paddingVertical: 14,
+    paddingHorizontal: spacing[2]
+  },
+  innerStatCell: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 3
+  },
+  innerStatDivider: {
+    width: 1,
+    height: 34,
+    backgroundColor: 'rgba(255,255,255,0.15)'
+  },
+  innerStatValue: {
+    fontSize: typography.h3,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    lineHeight: 26
+  },
+  innerStatLabel: {
+    fontSize: typography.micro,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.52)',
+    letterSpacing: 0.3
+  },
+  innerHeroFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8
+  },
+  innerLocChip: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: radii.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 7
+  },
+  innerLocText: {
+    flex: 1,
+    fontSize: typography.label,
+    color: 'rgba(255,255,255,0.68)',
+    fontWeight: '500'
+  },
+  innerProgressChip: {
+    borderRadius: radii.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7
+  },
+  innerProgressText: {
+    fontSize: typography.label,
+    fontWeight: '800',
+    letterSpacing: 0.2
+  },
+  // VPN
+  vpnStatusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4
+  },
+  // Profile hero
+  profileHeroGradient: {
+    padding: spacing[3]
+  },
+  profileHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[2]
+  },
+  profileAvatar: {
+    width: 68,
+    height: 68,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.24)',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  profileAvatarInitials: {
+    fontSize: typography.h2,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.5
+  },
+  profileHeroInfo: {
+    flex: 1,
+    gap: 5
+  },
+  profileHeroName: {
+    fontSize: typography.h3,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: -0.3,
+    lineHeight: 28
+  },
+  profileHeroPhone: {
+    fontSize: typography.label,
+    fontWeight: '500',
+    color: 'rgba(255,255,255,0.62)',
+    letterSpacing: 0.2
+  },
+  // VPN step progress bar
+  vpnStepBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: spacing[1]
+  },
+  vpnStepChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.pill
+  },
+  vpnStepLine: {
+    flex: 1,
+    height: 1
   }
 });
 

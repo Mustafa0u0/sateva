@@ -57,6 +57,10 @@ export const validateRegisterForm = (form: RegisterFormState, language: Supporte
     errors.privacy = t.validationPrivacy;
   }
 
+  if (!form.acceptLocation) {
+    errors.location = t.validationLocation;
+  }
+
   return errors;
 };
 

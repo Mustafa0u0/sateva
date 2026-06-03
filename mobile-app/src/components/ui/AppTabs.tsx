@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { Icon, Text, useTheme } from 'react-native-paper';
+import { Icon, useTheme } from 'react-native-paper';
 import { AppTheme } from '../../theme/paperTheme';
 
 export type TabItem<T extends string> = {
@@ -19,30 +19,37 @@ const TabButton = <T extends string>({
   item,
   active,
   onPress,
-  palette,
-  borderRadius
+  palette
 }: {
   item: TabItem<T>;
   active: boolean;
   onPress: () => void;
   palette: AppTheme['custom']['palette'];
-  borderRadius: number;
 }) => {
   const scale = useRef(new Animated.Value(1)).current;
-  const bgOpacity = useRef(new Animated.Value(active ? 1 : 0)).current;
+  const pillOpacity = useRef(new Animated.Value(active ? 1 : 0)).current;
+  const labelOpacity = useRef(new Animated.Value(active ? 1 : 0.55)).current;
 
   useEffect(() => {
-    Animated.timing(bgOpacity, {
-      toValue: active ? 1 : 0,
-      duration: 220,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true
-    }).start();
-  }, [active, bgOpacity]);
+    Animated.parallel([
+      Animated.timing(pillOpacity, {
+        toValue: active ? 1 : 0,
+        duration: 220,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true
+      }),
+      Animated.timing(labelOpacity, {
+        toValue: active ? 1 : 0.55,
+        duration: 220,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true
+      })
+    ]).start();
+  }, [active, pillOpacity, labelOpacity]);
 
   const handlePressIn = () => {
     Animated.spring(scale, {
-      toValue: 0.88,
+      toValue: 0.9,
       useNativeDriver: true,
       speed: 50,
       bounciness: 4
@@ -58,8 +65,9 @@ const TabButton = <T extends string>({
     }).start();
   };
 
+  const activePillColor = palette.mode === 'dark' ? palette.primary : '#0E2544';
   const iconColor = active ? '#FFFFFF' : palette.textMuted;
-  const labelColor = active ? '#FFFFFF' : palette.textSecondary;
+  const labelColor = active ? (palette.mode === 'dark' ? palette.primary : '#0E2544') : palette.textMuted;
 
   return (
     <Pressable
@@ -72,26 +80,27 @@ const TabButton = <T extends string>({
       accessibilityLabel={item.label}
     >
       <Animated.View style={[styles.tabOuter, { transform: [{ scale }] }]}>
-        <Animated.View
-          style={[
-            styles.activeBg,
-            {
-              borderRadius,
-              backgroundColor: palette.primary,
-              opacity: bgOpacity
-            }
-          ]}
-        />
         <View style={styles.tabContent}>
-          <View style={[styles.iconCircle, active && styles.iconCircleActive]}>
+          <View style={styles.pillWrap}>
+            <Animated.View
+              style={[
+                StyleSheet.absoluteFillObject,
+                styles.pill,
+                { backgroundColor: activePillColor, opacity: pillOpacity }
+              ]}
+            />
             <Icon source={item.icon} size={20} color={iconColor} />
           </View>
-          <Text
+          <Animated.Text
             numberOfLines={1}
-            style={[styles.label, active ? styles.labelActive : styles.labelInactive, { color: labelColor }]}
+            style={[
+              styles.label,
+              { color: labelColor, opacity: labelOpacity },
+              active ? styles.labelActive : styles.labelInactive
+            ]}
           >
             {item.label}
-          </Text>
+          </Animated.Text>
         </View>
       </Animated.View>
     </Pressable>
@@ -108,16 +117,22 @@ export const AppTabs = <T extends string>({ items, value, onChange }: AppTabsPro
         styles.container,
         {
           borderRadius: radii.xl + 4,
-          backgroundColor: palette.mode === 'dark' ? 'rgba(11, 32, 56, 0.82)' : 'rgba(255, 255, 255, 0.85)',
-          borderColor: palette.mode === 'dark' ? 'rgba(110, 166, 228, 0.14)' : 'rgba(23, 58, 94, 0.08)',
+          backgroundColor:
+            palette.mode === 'dark'
+              ? 'rgba(10, 27, 46, 0.94)'
+              : 'rgba(255, 255, 255, 0.97)',
+          borderColor:
+            palette.mode === 'dark'
+              ? 'rgba(110, 166, 228, 0.11)'
+              : 'rgba(14, 37, 68, 0.06)',
           ...Platform.select({
             ios: {
-              shadowColor: palette.mode === 'dark' ? '#000000' : '#173A5E',
-              shadowOpacity: palette.mode === 'dark' ? 0.4 : 0.12,
+              shadowColor: palette.mode === 'dark' ? '#000000' : '#0E2544',
+              shadowOpacity: palette.mode === 'dark' ? 0.55 : 0.13,
               shadowRadius: 28,
-              shadowOffset: { width: 0, height: -4 }
+              shadowOffset: { width: 0, height: -8 }
             },
-            android: { elevation: 12 }
+            android: { elevation: 16 }
           })
         }
       ]}
@@ -130,7 +145,6 @@ export const AppTabs = <T extends string>({ items, value, onChange }: AppTabsPro
             active={item.key === value}
             onPress={() => onChange(item.key)}
             palette={palette}
-            borderRadius={radii.xl - 2}
           />
         ))}
       </View>
@@ -152,29 +166,26 @@ const styles = StyleSheet.create({
     flex: 1
   },
   tabOuter: {
-    position: 'relative',
     overflow: 'hidden'
   },
-  activeBg: {
-    ...StyleSheet.absoluteFillObject
-  },
   tabContent: {
-    minHeight: 52,
+    minHeight: 54,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
     paddingHorizontal: 2,
-    paddingVertical: 6
+    paddingVertical: 7
   },
-  iconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  pillWrap: {
+    width: 48,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    overflow: 'hidden'
   },
-  iconCircleActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.18)'
+  pill: {
+    borderRadius: 15
   },
   label: {
     fontSize: 10,
@@ -182,7 +193,7 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     fontWeight: '700',
-    letterSpacing: 0.2
+    letterSpacing: 0.1
   },
   labelInactive: {
     fontWeight: '500'

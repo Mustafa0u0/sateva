@@ -1,0 +1,12 @@
+{
+  "name": "sateva-wireguard",
+  "version": "1.0.0",
+  "description": "In-app WireGuard VPN client for Sateva Mobile",
+  "main": "src/index",
+  "types": "src/index",
+  "scripts": {},
+  "peerDependencies": {
+    "expo": "*",
+    "expo-modules-core": "*"
+  }
+}

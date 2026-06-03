@@ -1,4 +1,6 @@
 node_modules/
+!mobile-app/ios/SatevaMobile/assets/node_modules/
+!mobile-app/ios/SatevaMobile/assets/node_modules/**
 .env
 *.db
 *.sqlite

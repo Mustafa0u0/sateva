@@ -121,8 +121,8 @@ router.post('/paypal/orders', requireAuth, async (req, res) => {
 router.post('/paypal/orders/:providerOrderId/capture', requireAuth, async (req, res) => {
   try {
     const order = await db.get(
-      'SELECT * FROM orders WHERE provider = ? AND provider_order_id = ? AND user_id = ? AND device_id = ?',
-      ['paypal', req.params.providerOrderId, req.auth.user.id, req.auth.device.id]
+      'SELECT * FROM orders WHERE provider = ? AND provider_order_id = ? AND user_id = ?',
+      ['paypal', req.params.providerOrderId, req.auth.user.id]
     );
 
     if (!order) {

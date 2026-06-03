@@ -52,3 +52,7 @@ cd "/Volumes/SSD/Projects/projects/hostpot/mobile-platform-backend" && export NV
 
 bash
 cd "/Volumes/SSD/Projects/projects/hostpot/mobile-app" && export NVM_DIR="$HOME/Library/Application Support/Herd/config/nvm" && [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" && nvm use default && npm start
+
+
+npx expo run:ios --device
+

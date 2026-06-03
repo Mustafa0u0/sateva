@@ -35,8 +35,8 @@ router.get('/', async (req, res) => {
 router.post('/:orderId/vpn-profile', async (req, res) => {
   try {
     const order = await db.get(
-      'SELECT o.*, p.name as package_name FROM orders o JOIN packages p ON p.id = o.package_id WHERE o.id = ? AND o.user_id = ? AND o.device_id = ?',
-      [req.params.orderId, req.auth.user.id, req.auth.device.id]
+      'SELECT o.*, p.name as package_name FROM orders o JOIN packages p ON p.id = o.package_id WHERE o.id = ? AND o.user_id = ?',
+      [req.params.orderId, req.auth.user.id]
     );
 
     if (!order) {
@@ -105,8 +105,8 @@ router.post('/:orderId/vpn-profile', async (req, res) => {
 router.post('/:orderId/activate', async (req, res) => {
   try {
     const order = await db.get(
-      'SELECT * FROM orders WHERE id = ? AND user_id = ? AND device_id = ?',
-      [req.params.orderId, req.auth.user.id, req.auth.device.id]
+      'SELECT * FROM orders WHERE id = ? AND user_id = ?',
+      [req.params.orderId, req.auth.user.id]
     );
 
     if (!order) {
@@ -114,7 +114,24 @@ router.post('/:orderId/activate', async (req, res) => {
     }
 
     if (order.status !== 'captured' && order.status !== 'activated') {
-      return res.status(409).json({ error: 'Purchase must be captured before activation' });
+      return res.status(409).json({ error: 'This plan cannot be activated' });
+    }
+
+    // Check voucher is not expired/disabled before calling hotspot
+    const voucherCheck = await db.get('SELECT status FROM vouchers WHERE order_id = ?', [order.id]);
+    if (voucherCheck && voucherCheck.status === 'disabled') {
+      return res.status(410).json({ error: 'This plan has expired and can no longer be activated' });
+    }
+
+    // First-time activation: block if another plan is already active
+    if (order.status === 'captured') {
+      const alreadyActive = await db.get(
+        'SELECT id FROM orders WHERE user_id = ? AND status = ? AND id != ?',
+        [req.auth.user.id, 'activated', order.id]
+      );
+      if (alreadyActive) {
+        return res.status(409).json({ error: 'You already have an active plan. Finish it before activating another.' });
+      }
     }
 
     const voucher = await db.get('SELECT * FROM vouchers WHERE order_id = ?', [order.id]);
@@ -158,8 +175,8 @@ router.post('/:orderId/activate', async (req, res) => {
 router.get('/:orderId/usage', async (req, res) => {
   try {
     const order = await db.get(
-      'SELECT * FROM orders WHERE id = ? AND user_id = ? AND device_id = ?',
-      [req.params.orderId, req.auth.user.id, req.auth.device.id]
+      'SELECT * FROM orders WHERE id = ? AND user_id = ?',
+      [req.params.orderId, req.auth.user.id]
     );
 
     if (!order) {

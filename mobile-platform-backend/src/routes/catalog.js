@@ -6,8 +6,9 @@ const router = express.Router();
 
 router.get('/packages', async (req, res) => {
   try {
+    const force = req.query.force === 'true';
     const staleRecord = await db.get('SELECT synced_at FROM packages ORDER BY synced_at DESC LIMIT 1');
-    const shouldSync = !staleRecord || (Date.now() - new Date(staleRecord.synced_at).getTime()) > 5 * 60 * 1000;
+    const shouldSync = force || !staleRecord || (Date.now() - new Date(staleRecord.synced_at).getTime()) > 5 * 60 * 1000;
 
     const packages = shouldSync
       ? await syncPackagesFromHotspot()

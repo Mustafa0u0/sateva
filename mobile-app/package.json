@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "sateva-wireguard": "file:./modules/sateva-wireguard",
     "expo": "~54.0.21",
     "expo-device": "~8.0.10",
     "expo-linear-gradient": "~15.0.8",

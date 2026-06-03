@@ -1,0 +1,74 @@
+/* ============================================================
+   SATEVA — Design tokens
+   Strict black & white. Inter, two weights. Hairline geometry.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+/* ---- Light mode (default) ---- */
+:root {
+  --black:        #000000;
+  --white:        #FFFFFF;
+  --surface:      #F5F5F5;
+  --border:       #E5E5E5;
+  --muted:        #9E9E9E;
+  --dark-surface: #1A1A1A;
+
+  /* semantic, resolve per theme */
+  --bg:        var(--white);
+  --fg:        var(--black);
+  --card:      var(--white);   /* cards sit flat; fill optional */
+  --fill:      var(--surface); /* input fills, subtle surfaces */
+  --hairline:  var(--border);
+  --on-accent: var(--white);   /* text on filled black/white button */
+  --accent:    var(--black);   /* filled button / active */
+
+  /* type scale */
+  --t-display:    28px;
+  --t-heading:    22px;
+  --t-subheading: 18px;
+  --t-body:       15px;
+  --t-caption:    13px;
+  --t-micro:      11px;
+
+  /* geometry */
+  --r-card: 12px;
+  --r-btn:  10px;
+  --r-pill: 999px;
+  --hair:   0.5px;
+
+  /* spacing scale: 4 8 12 16 20 24 32 40 56 80 */
+  --s4: 4px;  --s8: 8px;  --s12: 12px; --s16: 16px; --s20: 20px;
+  --s24: 24px; --s32: 32px; --s40: 40px; --s56: 56px; --s80: 80px;
+
+  font-synthesis-weight: none;
+}
+
+/* A "scene" is one phone screen environment; theme is scoped to it
+   so we can show light + dark side-by-side on the same page. */
+.scene[data-theme="dark"] {
+  --bg:        var(--black);
+  --fg:        var(--white);
+  --card:      var(--black);
+  --fill:      var(--dark-surface);
+  /* judgment call: literal #E5E5E5 reads as a bright outline on black.
+     Use a subtle hairline that matches the Mullvad/Linear intent. */
+  --hairline:  rgba(255,255,255,0.14);
+  --on-accent: var(--black);
+  --accent:    var(--white);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---- Type styles ---- */
+.t-display    { font-size: var(--t-display);    font-weight: 600; line-height: 1.2;  letter-spacing: -0.02em; }
+.t-heading    { font-size: var(--t-heading);    font-weight: 600; line-height: 1.25; letter-spacing: -0.018em; }
+.t-subheading { font-size: var(--t-subheading); font-weight: 600; line-height: 1.3;  letter-spacing: -0.012em; }
+.t-body       { font-size: var(--t-body);       font-weight: 400; line-height: 1.5; }
+.t-body-em    { font-size: var(--t-body);       font-weight: 600; line-height: 1.5; }
+.t-caption    { font-size: var(--t-caption);    font-weight: 400; line-height: 1.4; }
+.t-micro      { font-size: var(--t-micro);      font-weight: 400; line-height: 1.3; }
+.muted { color: var(--muted); }
+
+/* Numeric alignment for stats / counts */
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }

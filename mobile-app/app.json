@@ -6,10 +6,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/sateva-icon.png",
     "splash": {
-      "image": "./assets/sateva-logo.jpg",
+      "image": "./assets/sateva-splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0A2540"
+      "backgroundColor": "#0B2038"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -21,9 +22,11 @@
           "locationWhenInUsePermission": "Allow Sateva Mobile to access your location so your device registration can be completed."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "./modules/sateva-wireguard/app.plugin.js"
     ],
     "ios": {
+      "icon": "./assets/sateva-icon.png",
       "bundleIdentifier": "com.sateva.mobile",
       "infoPlist": {
         "LSApplicationQueriesSchemes": [
@@ -33,6 +36,11 @@
     },
     "android": {
       "package": "com.sateva.mobile",
+      "icon": "./assets/sateva-icon.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/sateva-adaptive-icon.png",
+        "backgroundColor": "#0B2038"
+      },
       "intentFilters": [
         {
           "action": "VIEW",
