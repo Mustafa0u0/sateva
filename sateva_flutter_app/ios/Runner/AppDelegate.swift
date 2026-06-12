@@ -13,6 +13,23 @@ import UIKit
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     if let controller = window?.rootViewController as? FlutterViewController {
+      // MDM channel. Managed Sateva broadcast devices are Android, so on iOS
+      // isManagedDevice is always false — the hidden Device Status screen is
+      // never reachable and the normal app experience is unchanged.
+      let mdmChannel = FlutterMethodChannel(name: "com.sateva.mobile/mdm", binaryMessenger: controller.binaryMessenger)
+      mdmChannel.setMethodCallHandler { call, result in
+        switch call.method {
+        case "isManagedDevice":
+          result(false)
+        case "getDeviceStatus":
+          result([String: Any]())
+        case "restartWifi", "restartVpn":
+          result(nil)
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+
       let channel = FlutterMethodChannel(name: channelName, binaryMessenger: controller.binaryMessenger)
       channel.setMethodCallHandler { [weak self] call, result in
         guard let self else { return }

@@ -28,5 +28,17 @@ module.exports = {
     webhookId: process.env.PAYPAL_WEBHOOK_ID || '',
     returnUrl: process.env.PAYPAL_RETURN_URL || 'satevamobile://payments/paypal/return',
     cancelUrl: process.env.PAYPAL_CANCEL_URL || 'satevamobile://payments/paypal/cancel'
+  },
+  // MDM (Mobile Device Management) layer — additive, fully gated by the master flag.
+  // When mdm.enabled is false (the default) none of the MDM routes are mounted and
+  // none of the mdm_* tables are touched, so the existing system behaves identically.
+  mdm: {
+    enabled: process.env.MDM_ENABLED === 'true',
+    googleProjectId: process.env.GOOGLE_AMAPI_PROJECT_ID || '',
+    googleServiceAccountKey: process.env.GOOGLE_AMAPI_SERVICE_ACCOUNT_KEY || '',
+    googleEnterpriseId: process.env.GOOGLE_AMAPI_ENTERPRISE_ID || '',
+    // Shared secret used to verify inbound Google AMAPI status webhooks (Pub/Sub push
+    // or a custom signed callback). Optional until MDM is wired to a live enterprise.
+    webhookSecret: process.env.MDM_WEBHOOK_SECRET || ''
   }
 };

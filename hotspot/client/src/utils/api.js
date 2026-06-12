@@ -82,4 +82,25 @@ export const adminAPI = {
   getMobileOrders: () => api.get('/admin/mobile/orders'),
 };
 
+// MDM (Mobile Device Management). All calls proxy through the hotspot backend to
+// the mobile-platform-backend. When MDM_ENABLED is off, getFeatures reports false
+// (so the menu hides) and the rest return 503.
+export const mdmAPI = {
+  getFeatures: () => api.get('/admin/features'),
+
+  getDevices: () => api.get('/admin/mdm/devices'),
+  createDevice: (device) => api.post('/admin/mdm/devices', device),
+  getDevice: (id) => api.get(`/admin/mdm/devices/${id}`),
+  retireDevice: (id) => api.delete(`/admin/mdm/devices/${id}`),
+
+  enrollDevice: (id) => api.post(`/admin/mdm/devices/${id}/enroll`),
+  getEnrollment: (id) => api.get(`/admin/mdm/devices/${id}/enrollment`),
+  getStatus: (id) => api.get(`/admin/mdm/devices/${id}/status`),
+
+  listPolicies: (deviceId) => api.get(`/admin/mdm/policies/${deviceId}`),
+  createPolicy: (type, data) => api.post(`/admin/mdm/policies/${type}`, data),
+  updatePolicy: (id, data) => api.put(`/admin/mdm/policies/${id}`, data),
+  pushPolicy: (id) => api.post(`/admin/mdm/policies/${id}/push`),
+};
+
 export default api;

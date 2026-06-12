@@ -182,6 +182,53 @@ class Database {
         target_id TEXT,
         details TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`,
+      // --- MDM (Mobile Device Management) tables -----------------------------
+      // All namespaced with the mdm_ prefix so they can never collide with the
+      // existing tables above. These are only ever read/written when MDM_ENABLED
+      // is true; with the flag off they sit empty and untouched.
+      `CREATE TABLE IF NOT EXISTS mdm_devices (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        serial_number TEXT,
+        enrollment_status TEXT NOT NULL DEFAULT 'pending',
+        google_device_id TEXT,
+        last_check_in_at DATETIME,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`,
+      `CREATE TABLE IF NOT EXISTS mdm_enrollments (
+        id TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        enrollment_token TEXT,
+        qr_code_payload TEXT,
+        expires_at DATETIME,
+        used_at DATETIME,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (device_id) REFERENCES mdm_devices (id)
+      )`,
+      `CREATE TABLE IF NOT EXISTS mdm_policies (
+        id TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        policy_type TEXT NOT NULL,
+        config_json TEXT,
+        pushed_at DATETIME,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (device_id) REFERENCES mdm_devices (id)
+      )`,
+      `CREATE TABLE IF NOT EXISTS mdm_device_status (
+        id TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        wifi_connected INTEGER DEFAULT 0,
+        vpn_active INTEGER DEFAULT 0,
+        hotspot_broadcasting INTEGER DEFAULT 0,
+        current_users INTEGER DEFAULT 0,
+        data_used_today_mb INTEGER DEFAULT 0,
+        revenue_today_cents INTEGER DEFAULT 0,
+        reported_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (device_id) REFERENCES mdm_devices (id)
       )`
     ];
 

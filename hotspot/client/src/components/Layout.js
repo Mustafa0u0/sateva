@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { mdmAPI } from '../utils/api';
 import {
   LayoutDashboard,
   Users,
@@ -9,6 +10,7 @@ import {
   Activity,
   FileText,
   Smartphone,
+  ShieldCheck,
   LogOut,
   Menu,
   X,
@@ -19,6 +21,24 @@ const Layout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mdmEnabled, setMdmEnabled] = useState(false);
+
+  // Probe the backend feature flag so the MDM menu only appears when MDM is on.
+  // Failures are silent — the menu simply stays hidden, exactly as today.
+  useEffect(() => {
+    let active = true;
+    mdmAPI
+      .getFeatures()
+      .then((res) => {
+        if (active) setMdmEnabled(Boolean(res.data?.mdm_enabled));
+      })
+      .catch(() => {
+        if (active) setMdmEnabled(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -32,6 +52,9 @@ const Layout = () => {
     { name: 'Vouchers', href: '/admin/vouchers', icon: Ticket, current: location.pathname === '/admin/vouchers' },
     { name: 'Sessions', href: '/admin/sessions', icon: Activity, current: location.pathname === '/admin/sessions' },
     { name: 'Mobile App', href: '/admin/mobile', icon: Smartphone, current: location.pathname === '/admin/mobile' },
+    ...(mdmEnabled
+      ? [{ name: 'MDM', href: '/admin/mdm/devices', icon: ShieldCheck, current: location.pathname.startsWith('/admin/mdm') }]
+      : []),
     { name: 'Audit Logs', href: '/admin/logs', icon: FileText, current: location.pathname === '/admin/logs' },
   ];
 

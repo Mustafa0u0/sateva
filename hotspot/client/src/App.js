@@ -14,6 +14,8 @@ import Vouchers from './pages/admin/Vouchers';
 import Sessions from './pages/admin/Sessions';
 import AuditLogs from './pages/admin/AuditLogs';
 import MobilePlatform from './pages/admin/MobilePlatform';
+import MDMDevices from './pages/admin/MDMDevices';
+import MDMDeviceDetail from './pages/admin/MDMDeviceDetail';
 
 // User Pages
 import UserLogin from './pages/user/Login';
@@ -157,6 +159,8 @@ function App() {
               <Route path="vouchers" element={<Vouchers />} />
               <Route path="sessions" element={<Sessions />} />
               <Route path="mobile" element={<MobilePlatform />} />
+              <Route path="mdm/devices" element={<MDMDevices />} />
+              <Route path="mdm/devices/:id" element={<MDMDeviceDetail />} />
               <Route path="logs" element={<AuditLogs />} />
             </Route>
 

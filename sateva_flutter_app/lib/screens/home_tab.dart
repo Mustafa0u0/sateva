@@ -21,6 +21,7 @@ import '../widgets/sateva_refresh_indicator.dart';
 import '../widgets/sateva_scaffold.dart';
 import '../widgets/status_pill.dart';
 import '../l10n/app_localizations.dart';
+import 'device_status_screen.dart';
 import 'setup_progress_screen.dart';
 
 class HomeTab extends StatefulWidget {
@@ -49,6 +50,32 @@ class _HomeTabState extends State<HomeTab> {
       AppStateScope.read(context).refreshUsage();
     });
     _restartUsageTimer();
+  }
+
+  // Hidden entry point: a long-press on the Sateva logo opens the Device Status
+  // screen, but ONLY on an MDM-managed device. On every end-customer phone
+  // isManagedDevice() returns false and this does nothing.
+  Future<void> _openDeviceStatusIfManaged() async {
+    final navigator = Navigator.of(context);
+    final managed = await AppStateScope.read(context).mdm.isManagedDevice();
+    if (!managed || !mounted) return;
+    await navigator.push(
+      PageRouteBuilder(
+        pageBuilder: (context, anim, secondaryAnim) => const DeviceStatusScreen(),
+        transitionDuration: const Duration(milliseconds: 250),
+        reverseTransitionDuration: const Duration(milliseconds: 250),
+        transitionsBuilder: (context, anim, secondaryAnim, child) {
+          final curved = CurvedAnimation(parent: anim, curve: Curves.easeInOut);
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _checkPendingPurchase() async {
@@ -160,7 +187,11 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: SatevaSpacing.lg),
             Row(
               children: [
-                const SatevaLogo(height: SatevaLogo.appChrome),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPress: _openDeviceStatusIfManaged,
+                  child: const SatevaLogo(height: SatevaLogo.appChrome),
+                ),
                 const Spacer(),
                 if (active != null) ...[
                   _statusPillFor(tunnel, usage),

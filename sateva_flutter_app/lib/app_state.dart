@@ -15,6 +15,7 @@ import 'models/user.dart';
 import 'services/catalog_cache.dart';
 import 'services/device_payload_builder.dart';
 import 'services/location_service.dart';
+import 'services/mdm_service.dart';
 import 'services/session_store.dart';
 import 'services/tunnel_service.dart';
 
@@ -37,6 +38,7 @@ class AppState extends ChangeNotifier {
     catalogCache = CatalogCache(api: catalog);
     devicePayload = DevicePayloadBuilder(sessionStore);
     location = LocationService();
+    mdm = MdmService();
   }
 
   final SessionStore sessionStore;
@@ -51,6 +53,7 @@ class AppState extends ChangeNotifier {
   late final CatalogCache catalogCache;
   late final DevicePayloadBuilder devicePayload;
   late final LocationService location;
+  late final MdmService mdm;
 
   Session? _session;
   List<Purchase> _purchases = const [];

@@ -28,6 +28,7 @@ const {
   getMobileDevices,
   getMobileOrders
 } = require('../controllers/mobileAdminController');
+const mdmAdmin = require('../controllers/mdmAdminController');
 const { authenticateToken, requireAdmin } = require('../middleware/auth');
 const database = require('../models/database');
 
@@ -91,5 +92,28 @@ router.get('/mobile/overview', getMobileOverview);
 router.get('/mobile/users', getMobileUsers);
 router.get('/mobile/devices', getMobileDevices);
 router.get('/mobile/orders', getMobileOrders);
+
+// --- MDM bridge --------------------------------------------------------------
+// Feature-flag probe (always available so the portal can hide the MDM menu) and
+// a proxy to the MDM core on the mobile-platform-backend. These reuse this
+// router's JWT admin auth (authenticateToken + requireAdmin above). When
+// MDM_ENABLED !== 'true' the proxy handlers short-circuit to 503 and the menu
+// stays hidden, so the existing portal is unchanged.
+router.get('/features', mdmAdmin.getFeatures);
+router.get('/mdm/devices', mdmAdmin.listDevices);
+router.post('/mdm/devices', mdmAdmin.createDevice);
+router.get('/mdm/devices/:id', mdmAdmin.getDevice);
+router.delete('/mdm/devices/:id', mdmAdmin.retireDevice);
+router.post('/mdm/devices/:id/enroll', mdmAdmin.enrollDevice);
+router.get('/mdm/devices/:id/enrollment', mdmAdmin.getEnrollment);
+router.get('/mdm/devices/:id/status', mdmAdmin.getStatus);
+router.post('/mdm/policies/wifi', mdmAdmin.createWifiPolicy);
+router.post('/mdm/policies/vpn', mdmAdmin.createVpnPolicy);
+router.post('/mdm/policies/hotspot', mdmAdmin.createHotspotPolicy);
+router.post('/mdm/policies/branding', mdmAdmin.createBrandingPolicy);
+router.post('/mdm/policies/quota', mdmAdmin.createQuotaPolicy);
+router.get('/mdm/policies/:deviceId', mdmAdmin.listPolicies);
+router.put('/mdm/policies/:id', mdmAdmin.updatePolicy);
+router.post('/mdm/policies/:id/push', mdmAdmin.pushPolicy);
 
 module.exports = router;
