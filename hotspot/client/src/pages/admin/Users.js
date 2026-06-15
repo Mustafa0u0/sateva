@@ -244,43 +244,43 @@ const Users = () => {
   };
 
   const getStatusClass = (status) => {
-    if (status === 'active') return 'admin-badge admin-status-active';
-    if (status === 'disabled') return 'admin-badge admin-status-warning';
-    return 'admin-badge admin-status-neutral';
+    if (status === 'active') return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-green-50 text-green-700';
+    if (status === 'disabled') return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-yellow-50 text-yellow-700';
+    return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-gray-50 text-gray-700';
   };
 
   return (
-    <div className="admin-page">
-      <section className="admin-hero">
-        <div className="admin-hero-grid">
-          <div className="admin-hero-copy">
-            <div className="admin-hero-icon">
-              <UsersIcon className="h-7 w-7 sm:h-8 sm:w-8" />
+    <div className="p-8">
+      <div className="bg-white border-b border-gray-200 px-8 py-6 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-gray-100 rounded-lg">
+              <UsersIcon className="h-5 w-5 text-gray-600" />
             </div>
-            <div className="min-w-0">
-              <h1 className="admin-title">WireGuard Peers</h1>
-              <p className="admin-subtitle">
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-900">WireGuard Peers</h1>
+              <p className="text-sm text-gray-600 mt-1">
                 Generate, download, and retire peer configurations in a cleaner workflow built for desktop and mobile.
               </p>
             </div>
           </div>
 
-          <div className="admin-toolbar">
+          <div className="flex flex-wrap items-center gap-2">
             {paginatedPeers.length > 0 ? (
               <>
-                <button type="button" onClick={toggleSelectAll} className="admin-button-secondary">
+                <button type="button" onClick={toggleSelectAll} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
                   <CheckSquare className="h-4 w-4" />
                   <span>Select Page</span>
                 </button>
 
                 {selectedPeers.size > 0 ? (
-                  <button type="button" onClick={bulkDeletePeers} className="admin-button-danger">
+                  <button type="button" onClick={bulkDeletePeers} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700">
                     <Trash2 className="h-4 w-4" />
                     <span>Delete ({selectedPeers.size})</span>
                   </button>
                 ) : null}
 
-                <button type="button" onClick={deleteAllPeers} className="admin-button-danger">
+                <button type="button" onClick={deleteAllPeers} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700">
                   <Trash className="h-4 w-4" />
                   <span>Delete Filtered</span>
                 </button>
@@ -293,136 +293,135 @@ const Users = () => {
                 resetForm();
                 setShowModal(true);
               }}
-              className="admin-button-primary"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-gray-900 border border-transparent rounded-md hover:bg-gray-800"
             >
               <Plus className="h-4 w-4" />
               <span>Generate Peer</span>
             </button>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="admin-note">
-        <div className="admin-card-title-row">
-          <div className="admin-stat-icon !h-11 !w-11">
-            <Settings className="h-5 w-5" />
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div className="flex items-start gap-3">
+          <div className="p-2 bg-blue-100 rounded-lg">
+            <Settings className="h-5 w-5 text-blue-600" />
           </div>
           <div>
-            <h2 className="admin-section-title">Setup Guide</h2>
-            <p className="admin-section-copy">The peer workflow and server actions are unchanged. Only the interface has been refreshed.</p>
+            <h2 className="text-lg font-semibold text-blue-900">Setup Guide</h2>
+            <p className="text-sm text-blue-700 mt-1">The peer workflow and server actions are unchanged. Only the interface has been refreshed.</p>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="admin-card">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search name, description, IP, or key"
-              className="admin-input pl-12"
+              className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="admin-select pl-12">
+            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none">
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
               <option value="disabled">Disabled</option>
             </select>
           </div>
         </div>
-      </section>
+      </div>
 
       {loading ? (
-        <div className="admin-loading">
-          <div className="admin-loading-spinner" />
-          <p className="admin-empty-copy">Loading WireGuard peers...</p>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="text-gray-600 mt-4">Loading WireGuard peers...</p>
         </div>
       ) : filteredPeers.length === 0 ? (
-        <div className="admin-empty">
-          <div className="admin-empty-icon">
-            <UsersIcon className="h-8 w-8" />
+        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+          <div className="flex justify-center mb-4">
+            <div className="p-3 bg-gray-100 rounded-lg">
+              <UsersIcon className="h-8 w-8 text-gray-400" />
+            </div>
           </div>
-          <h3 className="admin-empty-title">{wgPeers.length === 0 ? 'No WireGuard peers yet' : 'No peers match your filters'}</h3>
-          <p className="admin-empty-copy">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">{wgPeers.length === 0 ? 'No WireGuard peers yet' : 'No peers match your filters'}</h3>
+          <p className="text-gray-600 mb-6">
             {wgPeers.length === 0
               ? 'Generate your first peer to start issuing QR codes and configuration files.'
               : 'Adjust the search or filter settings to see more peers.'}
           </p>
           {wgPeers.length === 0 ? (
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={() => {
-                  resetForm();
-                  setShowModal(true);
-                }}
-                className="admin-button-primary"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Generate First Peer</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setShowModal(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gray-900 border border-transparent rounded-md hover:bg-gray-800"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Generate First Peer</span>
+            </button>
           ) : null}
         </div>
       ) : (
         <>
-          <section className="admin-list">
+          <div className="space-y-3">
             {paginatedPeers.map((peer) => (
-              <article key={peer.id} className="admin-list-card">
-                <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                  <div className="flex min-w-0 gap-3 sm:gap-4">
+              <div key={peer.id} className="bg-white rounded-lg border border-gray-200 p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
                     <button
                       type="button"
                       onClick={() => togglePeerSelection(peer.id)}
-                      className="admin-button-icon shrink-0"
+                      className="p-1 rounded hover:bg-gray-50 shrink-0 mt-1"
                       title="Select peer"
                     >
-                      {selectedPeers.has(peer.id) ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
+                      {selectedPeers.has(peer.id) ? <CheckSquare className="h-4 w-4 text-gray-900" /> : <Square className="h-4 w-4 text-gray-400" />}
                     </button>
 
-                    <div className="admin-stat-icon !h-12 !w-12 shrink-0">
-                      <span className="text-base font-bold">{peer.name ? peer.name.charAt(0).toUpperCase() : 'P'}</span>
+                    <div className="p-2 bg-gray-100 rounded-md shrink-0">
+                      <span className="text-sm font-semibold text-gray-700">{peer.name ? peer.name.charAt(0).toUpperCase() : 'P'}</span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                        <h2 className="truncate text-lg font-semibold text-[#173A5E]">{peer.name || 'Unnamed Peer'}</h2>
+                      <div className="flex items-center gap-3">
+                        <h3 className="font-semibold text-gray-900 truncate">{peer.name || 'Unnamed Peer'}</h3>
                         <span className={getStatusClass(peer.status || 'unknown')}>{peer.status || 'unknown'}</span>
                       </div>
-                      <p className="mt-1 break-words text-sm text-[#5E7791]">{peer.description || 'No description'}</p>
-
-                      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                        <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">VPN IP</p>
-                          <p className="mt-2 break-all font-mono text-sm text-[#173A5E]">{peer.ip_cidr || 'Not assigned'}</p>
+                      
+                      <p className="text-sm text-gray-600 mt-1 line-clamp-2">{peer.description || 'Mobile device iPhone 14'}</p>
+                      
+                      <div className="flex items-center gap-6 mt-3 text-sm">
+                        <div>
+                          <span className="text-gray-500">VPN IP</span>
+                          <p className="font-mono text-gray-900">{peer.ip_cidr || 'Not assigned'}</p>
                         </div>
-
-                        <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">Created</p>
-                          <p className="mt-2 text-sm text-[#173A5E]">
+                        <div>
+                          <span className="text-gray-500">CREATED</span>
+                          <p className="text-gray-900">
                             {peer.created_at ? new Date(peer.created_at).toLocaleDateString() : 'Unknown'}
                           </p>
                         </div>
-
-                        <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">Files</p>
-                          <p className="mt-2 text-sm text-[#173A5E]">QR and config download available</p>
+                        <div>
+                          <span className="text-gray-500">FILES</span>
+                          <p className="text-gray-900">QR and config download available</p>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 xl:w-auto xl:justify-end">
+                  <div className="flex gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => generateWGConfig(peer.id, peer.name || 'Unnamed Peer')}
-                      className="admin-button-secondary"
+                      className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
                       title="Download WireGuard Files"
                     >
                       <Download className="h-4 w-4" />
@@ -432,7 +431,7 @@ const Users = () => {
                     <button
                       type="button"
                       onClick={() => deletePeer(peer.id, peer.name || 'Unnamed Peer')}
-                      className="admin-button-danger"
+                      className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700"
                       title="Delete Peer"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -440,9 +439,9 @@ const Users = () => {
                     </button>
                   </div>
                 </div>
-              </article>
+              </div>
             ))}
-          </section>
+          </div>
 
           <PaginationControls
             page={page}
@@ -456,89 +455,92 @@ const Users = () => {
       )}
 
       {showModal ? (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal">
-            <button
-              type="button"
-              onClick={() => {
-                setShowModal(false);
-                resetForm();
-              }}
-              className="admin-close-button"
-              aria-label="Close peer modal"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="mb-8 pr-12">
-              <div className="admin-card-title-row">
-                <div className="admin-hero-icon !h-14 !w-14">
-                  <QrCode className="h-6 w-6" />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-gray-100 rounded-lg">
+                    <QrCode className="h-5 w-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">
+                      Generate WireGuard Peer{formData.count > 1 ? 's' : ''}
+                    </h2>
+                    <p className="text-sm text-gray-500">Peer generation behavior stays the same. This is a UI refresh only.</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#173A5E]">
-                    Generate WireGuard Peer{formData.count > 1 ? 's' : ''}
-                  </h2>
-                  <p className="mt-2 text-sm text-[#5E7791]">Peer generation behavior stays the same. This is a UI refresh only.</p>
-                </div>
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="admin-field-label">Peer Name</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="admin-input"
-                  placeholder="e.g. Office Phone"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="admin-field-label">Description (optional)</label>
-                <input
-                  type="text"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="admin-input"
-                  placeholder="Additional notes about this peer"
-                />
-              </div>
-
-              <div>
-                <label className="admin-field-label">Number of Peers</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="50"
-                  value={formData.count}
-                  onChange={(e) => setFormData({ ...formData, count: parseInt(e.target.value, 10) || 1 })}
-                  className="admin-input"
-                  placeholder="1"
-                />
-                <p className="admin-field-help">Create up to 50 peers at once. Names are numbered automatically.</p>
-              </div>
-
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                <button type="submit" className="admin-button-primary flex-1">
-                  <QrCode className="h-4 w-4" />
-                  <span>{formData.count > 1 ? `Generate ${formData.count} Peers` : 'Generate Peer'}</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setShowModal(false);
                     resetForm();
                   }}
-                  className="admin-button-secondary flex-1"
+                  className="text-gray-400 hover:text-gray-600"
                 >
-                  Cancel
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-            </form>
+            </div>
+
+            <div className="p-6">
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Peer Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                    placeholder="e.g. Office Phone"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
+                  <input
+                    type="text"
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                    placeholder="Additional notes about this peer"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Number of Peers</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={formData.count}
+                    onChange={(e) => setFormData({ ...formData, count: parseInt(e.target.value, 10) || 1 })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                    placeholder="1"
+                  />
+                  <p className="text-sm text-gray-600 mt-1">Create up to 50 peers at once. Names are numbered automatically.</p>
+                </div>
+
+                <div className="flex flex-col gap-2 pt-4 sm:flex-row">
+                  <button type="submit" className="flex-1 bg-gray-900 text-white px-4 py-2 rounded-md hover:bg-gray-800 transition flex items-center justify-center">
+                    <QrCode className="h-4 w-4 mr-2" />
+                    <span>{formData.count > 1 ? `Generate ${formData.count} Peers` : 'Generate Peer'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowModal(false);
+                      resetForm();
+                    }}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       ) : null}

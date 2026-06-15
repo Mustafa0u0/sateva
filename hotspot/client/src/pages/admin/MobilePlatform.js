@@ -13,15 +13,15 @@ import {
 import PaginationControls from '../../components/admin/PaginationControls';
 
 const StatCard = ({ title, value, icon: Icon, meta }) => (
-  <div className="admin-stat-card">
+  <div className="bg-white rounded-lg border border-gray-200 p-5">
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <p className="admin-stat-label">{title}</p>
-        <p className="admin-stat-value">{value}</p>
-        <p className="admin-stat-meta">{meta}</p>
+        <p className="text-sm text-gray-600">{title}</p>
+        <p className="text-2xl font-semibold text-gray-900 mt-1">{value}</p>
+        <p className="text-xs text-gray-500 mt-1">{meta}</p>
       </div>
-      <div className="admin-stat-icon">
-        <Icon className="h-6 w-6" />
+      <div className="p-2 bg-gray-100 rounded-lg">
+        <Icon className="h-5 w-5 text-gray-600" />
       </div>
     </div>
   </div>
@@ -41,47 +41,49 @@ const TableCard = ({
   onPageSizeChange,
   itemLabel,
 }) => (
-  <section className="admin-table-wrap">
-    <div className="border-b border-[#2F78C8]/12 px-5 py-4 sm:px-6">
+  <div className="bg-white rounded-lg border border-gray-200">
+    <div className="border-b border-gray-200 px-6 py-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h2 className="admin-section-title">{title}</h2>
-          {subtitle ? <p className="mt-1 text-sm text-[#5E7791]">{subtitle}</p> : null}
+          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          {subtitle ? <p className="mt-1 text-sm text-gray-600">{subtitle}</p> : null}
         </div>
         {controls ? <div className="w-full max-w-3xl">{controls}</div> : null}
       </div>
     </div>
 
-    <table className="admin-table">
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column.key}>{column.label}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length === 0 ? (
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead className="bg-gray-50">
           <tr>
-            <td colSpan={columns.length} className="text-center text-[#5E7791]">
-              {emptyText}
-            </td>
+            {columns.map((column) => (
+              <th key={column.key} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{column.label}</th>
+            ))}
           </tr>
-        ) : (
-          rows.map((row, index) => (
-            <tr key={row.id || index}>
-              {columns.map((column) => (
-                <td key={column.key}>
-                  {column.render ? column.render(row[column.key], row) : (row[column.key] ?? '—')}
-                </td>
-              ))}
+        </thead>
+        <tbody className="bg-white divide-y divide-gray-200">
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} className="px-6 py-8 text-center text-gray-500">
+                {emptyText}
+              </td>
             </tr>
-          ))
-        )}
-      </tbody>
-    </table>
+          ) : (
+            rows.map((row, index) => (
+              <tr key={row.id || index}>
+                {columns.map((column) => (
+                  <td key={column.key} className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {column.render ? column.render(row[column.key], row) : (row[column.key] ?? '—')}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
 
-    <div className="px-4 pb-4 sm:px-6">
+    <div className="px-6 py-4">
       <PaginationControls
         page={page}
         pageSize={pageSize}
@@ -92,7 +94,7 @@ const TableCard = ({
         itemLabel={itemLabel}
       />
     </div>
-  </section>
+  </div>
 );
 
 const MobilePlatform = () => {
@@ -249,42 +251,40 @@ const MobilePlatform = () => {
   };
 
   return (
-    <div className="admin-page">
-      <section className="admin-hero">
-        <div className="admin-hero-grid">
-          <div className="admin-hero-copy">
-            <div className="admin-hero-icon">
-              <Smartphone className="h-7 w-7 sm:h-8 sm:w-8" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="admin-title">Mobile Platform</h1>
-              <p className="admin-subtitle">
-                Review app registrations, mobile devices, purchases, and VPN provisioning in one responsive view.
-              </p>
-            </div>
+    <div className="p-8">
+      <div className="bg-white border-b border-gray-200 px-8 py-6 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-gray-100 rounded-lg">
+            <Smartphone className="h-5 w-5 text-gray-600" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">Mobile Platform</h1>
+            <p className="text-sm text-gray-600 mt-1">
+              Review app registrations, mobile devices, purchases, and VPN provisioning in one responsive view.
+            </p>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="admin-card">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem_16rem]">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search users, devices, orders, voucher codes"
-              className="admin-input pl-12"
+              className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
+            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <select
               value={devicePlatformFilter}
               onChange={(event) => setDevicePlatformFilter(event.target.value)}
-              className="admin-select pl-12"
+              className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
             >
               <option value="all">All Platforms</option>
               {devicePlatformOptions.map((platform) => (
@@ -296,11 +296,11 @@ const MobilePlatform = () => {
           </div>
 
           <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
+            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <select
               value={orderStatusFilter}
               onChange={(event) => setOrderStatusFilter(event.target.value)}
-              className="admin-select pl-12"
+              className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
             >
               <option value="all">All Order Statuses</option>
               {orderStatusOptions.map((status) => (
@@ -311,7 +311,7 @@ const MobilePlatform = () => {
             </select>
           </div>
         </div>
-      </section>
+      </div>
 
       {error ? (
         <div className="rounded-3xl border border-[#C84F5D]/20 bg-[#C84F5D]/6 px-5 py-4 text-sm text-[#C84F5D]">
@@ -319,21 +319,21 @@ const MobilePlatform = () => {
         </div>
       ) : null}
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 mb-6">
         <StatCard title="Users" value={loading ? '...' : overview?.total_users ?? 0} icon={Users} meta="Registered accounts" />
         <StatCard title="Devices" value={loading ? '...' : overview?.total_devices ?? 0} icon={Smartphone} meta="Linked handsets" />
         <StatCard title="Orders" value={loading ? '...' : overview?.total_orders ?? 0} icon={CreditCard} meta="Created purchases" />
         <StatCard title="Paid Orders" value={loading ? '...' : overview?.paid_orders ?? 0} icon={ShieldCheck} meta="Captured successfully" />
         <StatCard title="VPN Profiles" value={loading ? '...' : overview?.provisioned_vpn_profiles ?? 0} icon={Wifi} meta="Provisioned configs" />
-      </section>
+      </div>
 
       {loading ? (
-        <div className="admin-loading">
-          <div className="admin-loading-spinner" />
-          <p className="admin-empty-copy">Loading mobile platform data...</p>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="text-gray-600 mt-4">Loading mobile platform data...</p>
         </div>
       ) : (
-        <>
+        <div className="space-y-6">
           <TableCard
             title="Registered Users"
             subtitle="Mobile app accounts, filtered by the shared search box."
@@ -346,7 +346,7 @@ const MobilePlatform = () => {
             itemLabel="users"
             emptyText="No mobile users match the current filters."
             columns={[
-              { key: 'full_name', label: 'Name', render: (value) => <span className="break-words font-medium text-[#173A5E]">{value || '—'}</span> },
+              { key: 'full_name', label: 'Name', render: (value) => <span className="break-words font-medium text-gray-900">{value || '—'}</span> },
               { key: 'phone', label: 'Phone', render: (value) => <span className="break-all">{value || '—'}</span> },
               { key: 'email', label: 'Email', render: (value) => <span className="break-all">{value || '—'}</span> },
               { key: 'device_count', label: 'Devices' },
@@ -366,7 +366,7 @@ const MobilePlatform = () => {
             itemLabel="devices"
             emptyText="No devices match the current filters."
             columns={[
-              { key: 'full_name', label: 'Owner', render: (value) => <span className="break-words font-medium text-[#173A5E]">{value || '—'}</span> },
+              { key: 'full_name', label: 'Owner', render: (value) => <span className="break-words font-medium text-gray-900">{value || '—'}</span> },
               { key: 'platform', label: 'Platform', render: (value, row) => `${value || '—'} ${row.os_version || ''}`.trim() || '—' },
               { key: 'model', label: 'Model', render: (value) => <span className="break-words">{value || '—'}</span> },
               { key: 'wireguard_ip_cidr', label: 'VPN IP', render: (value) => <span className="break-all">{value || '—'}</span> },
@@ -375,8 +375,8 @@ const MobilePlatform = () => {
                 label: 'Location',
                 render: (value, row) =>
                   value && row.location_lng ? (
-                    <div className="flex min-w-[10rem] items-center gap-2 text-[#173A5E]">
-                      <MapPin className="h-4 w-4 shrink-0 text-[#2F78C8]" />
+                    <div className="flex min-w-[10rem] items-center gap-2 text-gray-900">
+                      <MapPin className="h-4 w-4 shrink-0 text-blue-600" />
                       <span className="break-all">
                         {Number(value).toFixed(4)}, {Number(row.location_lng).toFixed(4)}
                       </span>
@@ -401,7 +401,7 @@ const MobilePlatform = () => {
             itemLabel="orders"
             emptyText="No mobile purchases match the current filters."
             columns={[
-              { key: 'full_name', label: 'User', render: (value) => <span className="break-words font-medium text-[#173A5E]">{value || '—'}</span> },
+              { key: 'full_name', label: 'User', render: (value) => <span className="break-words font-medium text-gray-900">{value || '—'}</span> },
               { key: 'package_name', label: 'Package', render: (value) => <span className="break-words">{value || '—'}</span> },
               { key: 'amount', label: 'Amount', render: (value, row) => `${row.currency} ${Number(value || 0).toFixed(2)}` },
               { key: 'status', label: 'Status' },
@@ -409,7 +409,7 @@ const MobilePlatform = () => {
               { key: 'created_at', label: 'Created', render: (value) => formatDateTime(value) },
             ]}
           />
-        </>
+        </div>
       )}
     </div>
   );

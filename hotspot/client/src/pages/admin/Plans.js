@@ -162,103 +162,101 @@ const Plans = () => {
   };
 
   return (
-    <div className="admin-page">
-      <section className="admin-hero">
-        <div className="admin-hero-grid">
-          <div className="admin-hero-copy">
-            <div className="admin-hero-icon">
-              <CreditCard className="h-7 w-7 sm:h-8 sm:w-8" />
+    <div className="p-8">
+      <div className="bg-white border-b border-gray-200 px-8 py-6 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-gray-100 rounded-lg">
+              <CreditCard className="h-5 w-5 text-gray-600" />
             </div>
-            <div className="min-w-0">
-              <h1 className="admin-title">VPN Plans</h1>
-              <p className="admin-subtitle">
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-900">VPN Plans</h1>
+              <p className="text-sm text-gray-600 mt-1">
                 Create and maintain bandwidth, duration, quota, and price configurations in a cleaner responsive view.
               </p>
             </div>
           </div>
 
-          <div className="admin-toolbar">
-            <button type="button" onClick={openCreateModal} className="admin-button-primary">
-              <Plus className="h-4 w-4" />
-              <span>Create Plan</span>
-            </button>
-          </div>
+          <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gray-900 border border-transparent rounded-md hover:bg-gray-800">
+            <Plus className="h-4 w-4" />
+            <span>Create Plan</span>
+          </button>
         </div>
-      </section>
+      </div>
 
-      <section className="admin-card">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search plan name, speed, or price"
-              className="admin-input pl-12"
+              className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
-            <select value={priceFilter} onChange={(event) => setPriceFilter(event.target.value)} className="admin-select pl-12">
+            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <select value={priceFilter} onChange={(event) => setPriceFilter(event.target.value)} className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none">
               <option value="all">All Plans</option>
               <option value="free">Free Only</option>
               <option value="paid">Paid Only</option>
             </select>
           </div>
         </div>
-      </section>
+      </div>
 
       {loading ? (
-        <div className="admin-loading">
-          <div className="admin-loading-spinner" />
-          <p className="admin-empty-copy">Loading plans...</p>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="text-gray-600 mt-4">Loading plans...</p>
         </div>
       ) : filteredPlans.length === 0 ? (
-        <div className="admin-empty">
-          <div className="admin-empty-icon">
-            <CreditCard className="h-8 w-8" />
+        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+          <div className="flex justify-center mb-4">
+            <div className="p-3 bg-gray-100 rounded-lg">
+              <CreditCard className="h-8 w-8 text-gray-400" />
+            </div>
           </div>
-          <h3 className="admin-empty-title">{plans.length === 0 ? 'No plans created yet' : 'No plans match your filters'}</h3>
-          <p className="admin-empty-copy">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">{plans.length === 0 ? 'No plans created yet' : 'No plans match your filters'}</h3>
+          <p className="text-gray-600 mb-6">
             {plans.length === 0
               ? 'Create your first VPN plan to define bandwidth, duration, quota, and price in the admin panel.'
               : 'Adjust the search or filter settings to see more plans.'}
           </p>
           {plans.length === 0 ? (
-            <div className="mt-6">
-              <button type="button" onClick={openCreateModal} className="admin-button-primary">
-                <Plus className="h-4 w-4" />
-                <span>Create First Plan</span>
-              </button>
-            </div>
+            <button type="button" onClick={openCreateModal} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-gray-900 border border-transparent rounded-md hover:bg-gray-800">
+              <Plus className="h-4 w-4" />
+              <span>Create First Plan</span>
+            </button>
           ) : null}
         </div>
       ) : (
         <>
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {paginatedPlans.map((plan) => (
-              <article key={plan.id} className="admin-card">
-                <div className="admin-card-header">
-                  <div className="admin-card-title-row">
-                    <div className="admin-stat-icon !h-11 !w-11">
-                      <Settings className="h-5 w-5" />
+              <div key={plan.id} className="bg-white rounded-lg border border-gray-200 p-5">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 bg-gray-100 rounded-lg">
+                      <Settings className="h-5 w-5 text-gray-600" />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="truncate text-xl font-semibold text-[#173A5E]">{plan.name}</h2>
-                      <p className="text-sm text-[#5E7791]">Plan definition</p>
+                      <h2 className="truncate text-xl font-semibold text-gray-900">{plan.name}</h2>
+                      <p className="text-sm text-gray-600">Plan definition</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => openEditModal(plan)} className="admin-button-icon" title="Edit Plan">
+                    <button type="button" onClick={() => openEditModal(plan)} className="p-1.5 rounded hover:bg-gray-50 text-gray-400 hover:text-gray-600" title="Edit Plan">
                       <Edit2 className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => deletePlan(plan.id, plan.name)}
-                      className="admin-button-icon admin-button-icon-danger"
+                      className="p-1.5 rounded hover:bg-red-50 text-red-400 hover:text-red-600"
                       title="Delete Plan"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -267,55 +265,55 @@ const Plans = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
+                  <div className="rounded-lg bg-gray-50 p-4">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="admin-stat-icon !h-10 !w-10">
-                          <Wifi className="h-4 w-4" />
+                        <div className="p-2 bg-white rounded-md">
+                          <Wifi className="h-4 w-4 text-gray-600" />
                         </div>
-                        <span className="text-sm text-[#5E7791]">Speed</span>
+                        <span className="text-sm text-gray-600">Speed</span>
                       </div>
-                      <span className="text-sm font-semibold text-[#173A5E]">
+                      <span className="text-sm font-semibold text-gray-900">
                         {plan.up_mbps} / {plan.down_mbps} Mbps
                       </span>
                     </div>
                   </div>
 
-                  <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
+                  <div className="rounded-lg bg-gray-50 p-4">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="admin-stat-icon !h-10 !w-10">
-                          <Clock className="h-4 w-4" />
+                        <div className="p-2 bg-white rounded-md">
+                          <Clock className="h-4 w-4 text-gray-600" />
                         </div>
-                        <span className="text-sm text-[#5E7791]">Duration</span>
+                        <span className="text-sm text-gray-600">Duration</span>
                       </div>
-                      <span className="text-sm font-semibold text-[#173A5E]">{formatDuration(plan.validity_seconds)}</span>
+                      <span className="text-sm font-semibold text-gray-900">{formatDuration(plan.validity_seconds)}</span>
                     </div>
                   </div>
 
-                  <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
+                  <div className="rounded-lg bg-gray-50 p-4">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="admin-stat-icon !h-10 !w-10">
-                          <HardDrive className="h-4 w-4" />
+                        <div className="p-2 bg-white rounded-md">
+                          <HardDrive className="h-4 w-4 text-gray-600" />
                         </div>
-                        <span className="text-sm text-[#5E7791]">Data quota</span>
+                        <span className="text-sm text-gray-600">Data quota</span>
                       </div>
-                      <span className="text-sm font-semibold text-[#173A5E]">{formatBytes(plan.bytes_quota)}</span>
+                      <span className="text-sm font-semibold text-gray-900">{formatBytes(plan.bytes_quota)}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-3xl border border-[#2F78C8]/16 bg-[linear-gradient(135deg,_rgba(231,241,251,0.9),_rgba(255,255,255,0.98))] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">Price</p>
-                  <p className="mt-2 text-3xl font-bold tracking-[-0.04em] text-[#173A5E]">
+                <div className="mt-4 rounded-lg bg-white border border-gray-200 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-600">Price</p>
+                  <p className="mt-2 text-3xl font-bold text-gray-900">
                     ${Number(plan.price || 0).toFixed(2)}
                   </p>
-                  <p className="mt-1 text-sm text-[#5E7791]">{Number(plan.price || 0) > 0 ? 'Paid access' : 'Free access'}</p>
+                  <p className="mt-1 text-sm text-gray-600">{Number(plan.price || 0) > 0 ? 'Paid access' : 'Free access'}</p>
                 </div>
-              </article>
+              </div>
             ))}
-          </section>
+          </div>
 
           <PaginationControls
             page={page}
@@ -329,128 +327,21 @@ const Plans = () => {
       )}
 
       {showModal ? (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal">
-            <button
-              type="button"
-              onClick={() => {
-                setShowModal(false);
-                setEditingPlan(null);
-                resetForm();
-              }}
-              className="admin-close-button"
-              aria-label="Close plan modal"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="mb-8 pr-12">
-              <div className="admin-card-title-row">
-                <div className="admin-hero-icon !h-14 !w-14">
-                  <CreditCard className="h-6 w-6" />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-gray-100 rounded-lg">
+                    <CreditCard className="h-5 w-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">
+                      {editingPlan ? 'Edit VPN Plan' : 'Create VPN Plan'}
+                    </h2>
+                    <p className="text-sm text-gray-500">Visual refresh only. Plan save and update logic is unchanged.</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#173A5E]">
-                    {editingPlan ? 'Edit VPN Plan' : 'Create VPN Plan'}
-                  </h2>
-                  <p className="mt-2 text-sm text-[#5E7791]">Visual refresh only. Plan save and update logic is unchanged.</p>
-                </div>
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="admin-field-label">Plan Name</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="admin-input"
-                  placeholder="e.g. 10M Daily Plan"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="admin-field-label">Upload Speed (Mbps)</label>
-                  <input
-                    type="number"
-                    value={formData.up_mbps}
-                    onChange={(e) => setFormData({ ...formData, up_mbps: e.target.value })}
-                    className="admin-input"
-                    placeholder="10"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="admin-field-label">Download Speed (Mbps)</label>
-                  <input
-                    type="number"
-                    value={formData.down_mbps}
-                    onChange={(e) => setFormData({ ...formData, down_mbps: e.target.value })}
-                    className="admin-input"
-                    placeholder="10"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="admin-field-label">Plan Duration</label>
-                <select
-                  value={formData.validity_seconds}
-                  onChange={(e) => setFormData({ ...formData, validity_seconds: e.target.value })}
-                  className="admin-select"
-                >
-                  <option value="3600">1 Hour</option>
-                  <option value="21600">6 Hours</option>
-                  <option value="43200">12 Hours</option>
-                  <option value="86400">24 Hours</option>
-                  <option value="604800">7 Days</option>
-                  <option value="2592000">30 Days</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="admin-field-label">Data Quota (GB, optional)</label>
-                  <input
-                    type="number"
-                    value={formData.bytes_quota ? (parseInt(formData.bytes_quota, 10) / (1024 * 1024 * 1024)).toString() : ''}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        bytes_quota: e.target.value
-                          ? (parseFloat(e.target.value) * 1024 * 1024 * 1024).toString()
-                          : '',
-                      })
-                    }
-                    className="admin-input"
-                    placeholder="Leave empty for unlimited"
-                    step="0.1"
-                  />
-                  <p className="admin-field-help">Enter in GB, for example 1 for 1GB.</p>
-                </div>
-                <div>
-                  <label className="admin-field-label">Price ($)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    className="admin-input"
-                    placeholder="0.00"
-                  />
-                  <p className="admin-field-help">Set to 0 for free access.</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                <button type="submit" className="admin-button-primary flex-1">
-                  <CreditCard className="h-4 w-4" />
-                  <span>{editingPlan ? 'Update Plan' : 'Create Plan'}</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -458,12 +349,122 @@ const Plans = () => {
                     setEditingPlan(null);
                     resetForm();
                   }}
-                  className="admin-button-secondary flex-1"
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Plan Name</label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                    placeholder="e.g. 10M Daily Plan"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Upload Speed (Mbps)</label>
+                    <input
+                      type="number"
+                      value={formData.up_mbps}
+                      onChange={(e) => setFormData({ ...formData, up_mbps: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                      placeholder="10"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Download Speed (Mbps)</label>
+                    <input
+                      type="number"
+                      value={formData.down_mbps}
+                      onChange={(e) => setFormData({ ...formData, down_mbps: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                      placeholder="10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Plan Duration</label>
+                  <select
+                    value={formData.validity_seconds}
+                    onChange={(e) => setFormData({ ...formData, validity_seconds: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                  >
+                    <option value="3600">1 Hour</option>
+                    <option value="21600">6 Hours</option>
+                    <option value="43200">12 Hours</option>
+                    <option value="86400">24 Hours</option>
+                    <option value="604800">7 Days</option>
+                    <option value="2592000">30 Days</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Data Quota (GB, optional)</label>
+                    <input
+                      type="number"
+                      value={formData.bytes_quota ? (parseInt(formData.bytes_quota, 10) / (1024 * 1024 * 1024)).toString() : ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          bytes_quota: e.target.value
+                            ? (parseFloat(e.target.value) * 1024 * 1024 * 1024).toString()
+                            : '',
+                        })
+                      }
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                      placeholder="Leave empty for unlimited"
+                      step="0.1"
+                    />
+                    <p className="text-sm text-gray-600 mt-1">Enter in GB, for example 1 for 1GB.</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Price ($)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={formData.price}
+                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                      placeholder="0.00"
+                    />
+                    <p className="text-sm text-gray-600 mt-1">Set to 0 for free access.</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 pt-4 sm:flex-row">
+                  <button type="submit" className="flex-1 bg-gray-900 text-white px-4 py-2 rounded-md hover:bg-gray-800 transition flex items-center justify-center">
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    <span>{editingPlan ? 'Update Plan' : 'Create Plan'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowModal(false);
+                      setEditingPlan(null);
+                      resetForm();
+                    }}
+                  className="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50 transition"
                 >
                   Cancel
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       ) : null}

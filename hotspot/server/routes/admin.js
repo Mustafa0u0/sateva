@@ -100,6 +100,7 @@ router.get('/mobile/orders', getMobileOrders);
 // MDM_ENABLED !== 'true' the proxy handlers short-circuit to 503 and the menu
 // stays hidden, so the existing portal is unchanged.
 router.get('/features', mdmAdmin.getFeatures);
+router.get('/mdm/status', mdmAdmin.getMdmStatus);
 router.get('/mdm/devices', mdmAdmin.listDevices);
 router.post('/mdm/devices', mdmAdmin.createDevice);
 router.get('/mdm/devices/:id', mdmAdmin.getDevice);
@@ -107,11 +108,14 @@ router.delete('/mdm/devices/:id', mdmAdmin.retireDevice);
 router.post('/mdm/devices/:id/enroll', mdmAdmin.enrollDevice);
 router.get('/mdm/devices/:id/enrollment', mdmAdmin.getEnrollment);
 router.get('/mdm/devices/:id/status', mdmAdmin.getStatus);
+router.post('/mdm/devices/:id/command', mdmAdmin.sendDeviceCommand);
 router.post('/mdm/policies/wifi', mdmAdmin.createWifiPolicy);
 router.post('/mdm/policies/vpn', mdmAdmin.createVpnPolicy);
 router.post('/mdm/policies/hotspot', mdmAdmin.createHotspotPolicy);
 router.post('/mdm/policies/branding', mdmAdmin.createBrandingPolicy);
 router.post('/mdm/policies/quota', mdmAdmin.createQuotaPolicy);
+router.post('/mdm/policies/security', mdmAdmin.createSecurityPolicy);
+router.post('/mdm/policies/apps', mdmAdmin.createAppsPolicy);
 router.get('/mdm/policies/:deviceId', mdmAdmin.listPolicies);
 router.put('/mdm/policies/:id', mdmAdmin.updatePolicy);
 router.post('/mdm/policies/:id/push', mdmAdmin.pushPolicy);

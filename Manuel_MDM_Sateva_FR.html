@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel Utilisateur MDM Sateva</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #ffffff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 3px solid #0B2038;
+            padding-bottom: 30px;
+        }
+        
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #0B2038 0%, #1e40af 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0B2038;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #6b7280;
+            font-weight: 400;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0B2038;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .subsection {
+            margin-bottom: 30px;
+        }
+        
+        .subsection-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 15px;
+        }
+        
+        .step-container {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #0B2038;
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .step:last-child {
+            margin-bottom: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        
+        .warning-box {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .warning-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .warning-icon {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .info-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .success-box {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .success-title {
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 16px 0;
+            overflow-x: auto;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+        
+        .feature-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .screenshot-placeholder {
+            background: #f3f4f6;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            color: #6b7280;
+            margin: 20px 0;
+        }
+        
+        @media print {
+            .container {
+                max-width: none;
+                padding: 20px;
+            }
+            
+            .section {
+                page-break-inside: avoid;
+            }
+            
+            .step-container {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <div class="header">
+            <div class="logo">SATEVA</div>
+            <h1 class="title">Manuel Utilisateur Système MDM</h1>
+            <p class="subtitle">Guide Complet pour l'Inscription et la Gestion des Appareils</p>
+        </div>
+
+        <!-- Table des Matières -->
+        <div class="section">
+            <h2 class="section-title">📋 Table des Matières</h2>
+            <ol style="line-height: 2; color: #374151;">
+                <li><a href="#overview" style="color: #0B2038; text-decoration: none;">Aperçu du Système</a></li>
+                <li><a href="#admin-setup" style="color: #0B2038; text-decoration: none;">Administrateur : Configuration de l'Inscription</a></li>
+                <li><a href="#device-enrollment" style="color: #0B2038; text-decoration: none;">Processus d'Inscription d'Appareil</a></li>
+                <li><a href="#post-enrollment" style="color: #0B2038; text-decoration: none;">Après l'Inscription : Gestion des Appareils</a></li>
+                <li><a href="#mobile-app" style="color: #0B2038; text-decoration: none;">Expérience Application Mobile</a></li>
+                <li><a href="#troubleshooting" style="color: #0B2038; text-decoration: none;">Dépannage</a></li>
+            </ol>
+        </div>
+
+        <!-- Aperçu du Système -->
+        <div class="section" id="overview">
+            <h2 class="section-title">🌟 Aperçu du Système</h2>
+            
+            <div class="info-box">
+                <div class="info-title">
+                    <span class="warning-icon">ℹ️</span>
+                    Qu'est-ce que Sateva MDM ?
+                </div>
+                <p>Le système de Gestion d'Appareils Mobiles (MDM) de Sateva permet de gérer à distance les appareils Android qui diffusent des hotspots WiFi. Ces appareils se connectent automatiquement à Internet, établissent des tunnels VPN sécurisés et fournissent un accès WiFi payant aux clients.</p>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">Gestion d'Appareils</div>
+                    <div class="feature-description">Contrôle à distance, surveillance et configuration des appareils Android de diffusion</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-title">Politiques de Sécurité</div>
+                    <div class="feature-description">Application des identifiants WiFi, paramètres VPN et configurations de sécurité</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">Surveillance Temps Réel</div>
+                    <div class="feature-description">Mises à jour de statut en direct, analyses d'utilisation et suivi des revenus</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <div class="feature-title">Déploiement Auto</div>
+                    <div class="feature-description">Installation et configuration automatique d'applications via Google Play géré</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Admin -->
+        <div class="section" id="admin-setup">
+            <h2 class="section-title">👨‍💼 Administrateur : Configuration de l'Inscription</h2>
+            
+            <div class="subsection">
+                <h3 class="subsection-title">Étape 1 : Accéder au Tableau de Bord MDM</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Ouvrir le Portail Admin</div>
+                            <div class="step-description">Naviguer vers : <strong>http://localhost:3000</strong> (ou votre URL serveur)</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Connexion Administrateur</div>
+                            <div class="step-description">Nom d'utilisateur : <code>admin</code> | Mot de passe : <code>admin123</code></div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Naviguer vers MDM</div>
+                            <div class="step-description">Cliquer sur l'élément de menu "MDM" dans la barre latérale</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Étape 2 : Créer un Nouvel Appareil</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Cliquer "Inscrire Appareil"</div>
+                            <div class="step-description">Chercher le bouton bleu "Inscrire Appareil" en haut à droite</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Remplir les Informations d'Appareil</div>
+                            <div class="step-description">
+                                <strong>Requis :</strong> Nom de l'appareil (ex: "Sateva-Device-001")<br>
+                                <strong>Optionnel :</strong> Numéro de série, IMEI, Modèle d'appareil, Groupe
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Générer le Code QR</div>
+                            <div class="step-description">Cliquer "Générer QR d'Inscription" pour créer le code QR d'inscription</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-title">
+                    <span class="warning-icon">⚠️</span>
+                    Notes Importantes
+                </div>
+                <ul>
+                    <li>Les codes QR expirent après 24 heures - générer des codes frais pour chaque inscription</li>
+                    <li>Chaque code QR ne peut être utilisé qu'une fois par appareil</li>
+                    <li>Garder le code QR sécurisé - toute personne ayant accès peut inscrire des appareils</li>
+                </ul>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [CAPTURE D'ÉCRAN : Tableau de bord MDM montrant le bouton "Inscrire Appareil" et le formulaire d'inscription]
+            </div>
+        </div>
+
+        <!-- Inscription d'Appareil -->
+        <div class="section" id="device-enrollment">
+            <h2 class="section-title">📱 Processus d'Inscription d'Appareil</h2>
+
+            <div class="warning-box">
+                <div class="warning-title">
+                    <span class="warning-icon">🚨</span>
+                    Prérequis
+                </div>
+                <ul>
+                    <li><strong>Réinitialisation usine</strong> de l'appareil Android avant inscription</li>
+                    <li>Avoir le code QR prêt (du tableau de bord admin)</li>
+                    <li>Assurer une connexion WiFi stable pendant l'installation</li>
+                    <li>L'appareil doit avoir Android 7.0+ avec Google Play Services</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Étapes d'Inscription</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Réinitialisation Usine de l'Appareil</div>
+                            <div class="step-description">
+                                Aller dans Paramètres → Système → Options de réinitialisation → Effacer toutes les données (réinitialisation usine)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Démarrer l'Installation Initiale</div>
+                            <div class="step-description">
+                                Allumer l'appareil et commencer le processus d'installation Android. Se connecter au WiFi quand demandé.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Activer le Mode Code QR</div>
+                            <div class="step-description">
+                                <strong>Sur l'écran d'accueil "Bonjour", taper 6 fois au même endroit.</strong><br>
+                                La caméra s'ouvrira pour scanner le code QR.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <div class="step-title">Scanner le Code QR d'Inscription</div>
+                            <div class="step-description">
+                                Pointer la caméra vers le code QR du tableau de bord admin. L'appareil détectera et traitera automatiquement le code.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <div class="step-title">Configuration Automatique</div>
+                            <div class="step-description">
+                                L'appareil téléchargera le profil de gestion, installera l'app Sateva et appliquera les politiques de sécurité. Cela peut prendre 5-10 minutes.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-content">
+                            <div class="step-title">Terminer l'Installation</div>
+                            <div class="step-description">
+                                Suivre les invites d'installation restantes. L'appareil apparaîtra comme "Inscrit" dans le tableau de bord admin.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-box">
+                <div class="success-title">
+                    <span class="warning-icon">✅</span>
+                    Inscription Terminée !
+                </div>
+                <p>Votre appareil est maintenant géré par Sateva MDM. L'application mobile Sateva se lancera automatiquement et commencera à diffuser le hotspot WiFi.</p>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [CAPTURES D'ÉCRAN : Écrans d'installation Android montrant l'écran d'accueil, scan QR et progression de l'inscription]
+            </div>
+        </div>
+
+        <!-- Après Inscription -->
+        <div class="section" id="post-enrollment">
+            <h2 class="section-title">⚙️ Après l'Inscription : Gestion des Appareils</h2>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Ce qui se Passe Automatiquement</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📶</div>
+                        <div class="feature-title">Configuration WiFi</div>
+                        <div class="feature-description">L'appareil se connecte à Internet automatiquement avec les identifiants poussés</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔐</div>
+                        <div class="feature-title">Tunnel VPN</div>
+                        <div class="feature-description">WireGuard VPN établit une connexion sécurisée vers les serveurs Sateva</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📡</div>
+                        <div class="feature-title">Diffusion Hotspot</div>
+                        <div class="feature-description">L'appareil commence à diffuser le WiFi client avec SSID et mot de passe configurés</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">Rapport de Statut</div>
+                        <div class="feature-description">L'appareil rapporte statut, utilisation et données de revenus toutes les 30 secondes</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Fonctionnalités Tableau de Bord Admin</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📊</div>
+                        <div class="step-content">
+                            <div class="step-title">Surveillance Temps Réel</div>
+                            <div class="step-description">
+                                Voir le statut d'appareil en direct incluant connexion WiFi, statut VPN, utilisateurs connectés et revenus
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔧</div>
+                        <div class="step-content">
+                            <div class="step-title">Commandes à Distance</div>
+                            <div class="step-description">
+                                Envoyer commandes : Redémarrer, Verrouiller, Déverrouiller, Effacer, Redémarrer Réseau, Réinitialiser Mot de Passe
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📋</div>
+                        <div class="step-content">
+                            <div class="step-title">Gestion des Politiques</div>
+                            <div class="step-description">
+                                Configurer identifiants WiFi, paramètres VPN, SSID hotspot, politiques de sécurité et restrictions d'applications
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📈</div>
+                        <div class="step-content">
+                            <div class="step-title">Analyses & Rapports</div>
+                            <div class="step-description">
+                                Suivre utilisation de données, connexions utilisateur, revenus et performance d'appareil dans votre flotte
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [CAPTURE D'ÉCRAN : Tableau de bord admin montrant liste d'appareils avec indicateurs de statut, commandes et analyses]
+            </div>
+        </div>
+
+        <!-- Expérience Application Mobile -->
+        <div class="section" id="mobile-app">
+            <h2 class="section-title">📱 Expérience Application Mobile</h2>
+
+            <div class="info-box">
+                <div class="info-title">
+                    <span class="warning-icon">💡</span>
+                    Application Double Usage
+                </div>
+                <p>L'application mobile Sateva sert deux buts différents selon l'appareil :</p>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Pour les Clients Normaux (Appareils Non-MDM)</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📱</div>
+                        <div class="step-content">
+                            <div class="step-title">Expérience Application Normale</div>
+                            <div class="step-description">
+                                <strong>Téléchargement :</strong> Installation normale depuis Google Play Store<br>
+                                <strong>Fonctionnalités :</strong> Trouver hotspots, acheter forfaits de données, se connecter au WiFi, surveiller utilisation
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔍</div>
+                        <div class="step-content">
+                            <div class="step-title">Sections Principales de l'App</div>
+                            <div class="step-description">
+                                <strong>Accueil :</strong> Hotspots disponibles et statut de connexion<br>
+                                <strong>Forfaits :</strong> Plans de données (5$, 10$, 20$) et options d'achat<br>
+                                <strong>VPN :</strong> Paramètres de connexion VPN personnelle<br>
+                                <strong>Utilisation :</strong> Consommation de données et historique de session<br>
+                                <strong>Profil :</strong> Paramètres de compte et préférences de langue
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Pour les Appareils Inscrits MDM (Appareils de Diffusion)</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">🔐</div>
+                        <div class="step-content">
+                            <div class="step-title">Fonctionnalités Admin Cachées</div>
+                            <div class="step-description">
+                                L'app détecte l'inscription MDM et active des fonctionnalités admin spéciales que les clients normaux ne voient jamais.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">👆</div>
+                        <div class="step-content">
+                            <div class="step-title">Accéder à l'Écran Statut d'Appareil</div>
+                            <div class="step-description">
+                                <strong>Comment :</strong> Appui long sur le logo Sateva sur l'écran d'accueil (maintenir 2-3 secondes)<br>
+                                <strong>Résultat :</strong> Ouvre l'écran Statut d'Appareil caché avec contrôles admin
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Écran Statut d'Appareil (MDM Seulement)</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📡</div>
+                        <div class="step-content">
+                            <div class="step-title">Statut WiFi Amont</div>
+                            <div class="step-description">
+                                Montre SSID connecté, force du signal et statut de connexion avec indicateurs vert/rouge
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔒</div>
+                        <div class="step-content">
+                            <div class="step-title">Statut Tunnel VPN</div>
+                            <div class="step-description">
+                                Affiche statut de connexion WireGuard, temps de fonctionnement et santé du tunnel
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📶</div>
+                        <div class="step-content">
+                            <div class="step-title">Statut Diffusion Hotspot</div>
+                            <div class="step-description">
+                                Montre SSID de diffusion, nombre de clients connectés et statut de diffusion
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📊</div>
+                        <div class="step-content">
+                            <div class="step-title">Statistiques du Jour</div>
+                            <div class="step-description">
+                                Données temps réel : Données livrées (MB), utilisateurs servis, revenus gagnés ($)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔧</div>
+                        <div class="step-content">
+                            <div class="step-title">Contrôles Admin</div>
+                            <div class="step-description">
+                                <strong>Redémarrer WiFi :</strong> Reconnecter à Internet amont<br>
+                                <strong>Redémarrer VPN :</strong> Réinitialiser tunnel WireGuard<br>
+                                <strong>Voir Logs :</strong> Voir historique d'événements d'appareil et infos de dépannage
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-title">
+                    <span class="warning-icon">🔒</span>
+                    Note de Sécurité
+                </div>
+                <p><strong>L'écran Statut d'Appareil est complètement invisible aux clients normaux.</strong> Sur les appareils non-MDM, l'appui long sur le logo Sateva ne fait rien. Cela assure que les clients ont une expérience propre et simple tandis que les techniciens ont accès complet à l'appareil.</p>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [CAPTURES D'ÉCRAN : Interface app client vs. comparaison écran statut d'appareil MDM]
+            </div>
+        </div>
+
+        <!-- Dépannage -->
+        <div class="section" id="troubleshooting">
+            <h2 class="section-title">🔧 Dépannage</h2>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Problèmes d'Inscription Courants</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">❌</div>
+                        <div class="step-content">
+                            <div class="step-title">Code QR ne Scanne Pas</div>
+                            <div class="step-description">
+                                <strong>Solution :</strong> S'assurer que l'appareil a été réinitialisé usine, taper exactement 6 fois sur l'écran d'accueil, vérifier que le code QR n'a pas expiré (limite 24h), générer nouveau code QR si nécessaire
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📱</div>
+                        <div class="step-content">
+                            <div class="step-title">App ne s'Installe Pas</div>
+                            <div class="step-description">
+                                <strong>Solution :</strong> Vérifier connexion Internet, vérifier que Google Play Services sont activés, s'assurer que l'app est publiée sur Google Play géré, attendre 10-15 minutes pour déploiement
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔌</div>
+                        <div class="step-content">
+                            <div class="step-title">Appareil Affiché comme Hors Ligne</div>
+                            <div class="step-description">
+                                <strong>Solution :</strong> Vérifier connexion WiFi, vérifier que URL webhook MDM est accessible, redémarrer appareil, vérifier paramètres pare-feu, s'assurer que mobile-platform-backend fonctionne
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Problèmes de Statut d'Appareil</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📶</div>
+                        <div class="step-content">
+                            <div class="step-title">Connexion WiFi Échouée</div>
+                            <div class="step-description">
+                                <strong>Vérifier :</strong> Identifiants WiFi dans politiques MDM, force du signal, disponibilité réseau<br>
+                                <strong>Corriger :</strong> Mettre à jour politique WiFi dans tableau de bord admin, utiliser bouton "Redémarrer WiFi" dans écran statut d'appareil
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔒</div>
+                        <div class="step-content">
+                            <div class="step-title">Tunnel VPN Fermé</div>
+                            <div class="step-description">
+                                <strong>Vérifier :</strong> Disponibilité serveur VPN, configuration WireGuard, connectivité Internet<br>
+                                <strong>Corriger :</strong> Utiliser bouton "Redémarrer VPN", vérifier paramètres politique VPN, vérifier logs serveur
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🚫</div>
+                        <div class="step-content">
+                            <div class="step-title">Hotspot ne Diffuse Pas</div>
+                            <div class="step-description">
+                                <strong>Vérifier :</strong> Permissions d'appareil, configuration politique hotspot, paramètres hotspot Android<br>
+                                <strong>Corriger :</strong> Mettre à jour politique hotspot, redémarrer appareil, vérifier permissions admin d'appareil
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Procédures d'Urgence</h3>
+                <div class="warning-box">
+                    <div class="warning-title">
+                        <span class="warning-icon">🚨</span>
+                        Appareil ne Répond Plus
+                    </div>
+                    <ol>
+                        <li><strong>Redémarrage à Distance :</strong> Utiliser commande "Redémarrer" dans tableau de bord admin</li>
+                        <li><strong>Réinitialisation Usine :</strong> Utiliser commande "Effacer" (nécessitera réinscription)</li>
+                        <li><strong>Accès Physique :</strong> Cycle d'alimentation manuel ou réinitialisation usine via paramètres d'appareil</li>
+                        <li><strong>Dernier Recours :</strong> Retirer appareil dans tableau de bord et configurer nouvelle inscription</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Informations de Support</h3>
+                <div class="info-box">
+                    <div class="info-title">
+                        <span class="warning-icon">📞</span>
+                        Obtenir de l'Aide
+                    </div>
+                    <p><strong>Tableau de Bord Admin :</strong> http://localhost:3000 (ou votre URL serveur)<br>
+                    <strong>Configuration Système Requise :</strong> Android 7.0+, Google Play Services, Internet stable<br>
+                    <strong>Fichiers de Log :</strong> Disponibles dans Écran Statut d'Appareil → Voir Logs<br>
+                    <strong>API de Statut :</strong> Surveillance d'appareil temps réel via tableau de bord MDM</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pied de page -->
+        <div style="text-align: center; margin-top: 60px; padding-top: 30px; border-top: 2px solid #e5e7eb; color: #6b7280;">
+            <p style="margin-bottom: 10px;">© 2026 Sateva Technologies</p>
+            <p>Manuel Utilisateur Système MDM - Version 1.0</p>
+        </div>
+    </div>
+</body>
+</html>

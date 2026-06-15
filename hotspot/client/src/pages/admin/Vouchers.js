@@ -360,13 +360,13 @@ const Vouchers = () => {
   const getStatusClass = (status) => {
     switch (status) {
       case 'unused':
-        return 'admin-badge admin-status-active';
+        return 'px-2 py-0.5 text-xs font-medium rounded bg-green-50 text-green-700';
       case 'used':
-        return 'admin-badge admin-status-neutral';
+        return 'px-2 py-0.5 text-xs font-medium rounded bg-gray-50 text-gray-700';
       case 'disabled':
-        return 'admin-badge admin-status-danger';
+        return 'px-2 py-0.5 text-xs font-medium rounded bg-red-50 text-red-700';
       default:
-        return 'admin-badge admin-status-neutral';
+        return 'px-2 py-0.5 text-xs font-medium rounded bg-gray-50 text-gray-700';
     }
   };
 
@@ -387,50 +387,42 @@ const Vouchers = () => {
     && paginatedVouchers.every((voucher) => selectedVouchers.has(voucher.id));
 
   return (
-    <div className="admin-page">
-      <section className="admin-hero">
-        <div className="admin-hero-grid">
-          <div className="admin-hero-copy">
-            <div className="admin-hero-icon">
-              <Ticket className="h-7 w-7 sm:h-8 sm:w-8" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="admin-title">Access Vouchers</h1>
-              <p className="admin-subtitle">
-                Generate, review, print, and remove vouchers with search, filters, and paged results.
-              </p>
-            </div>
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-white border-b border-gray-200 px-8 py-6 mb-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">Access Vouchers</h1>
+            <p className="text-sm text-gray-600 mt-1">Generate and manage access vouchers</p>
           </div>
-
-          <div className="admin-toolbar">
+          <div className="flex gap-2">
             {paginatedVouchers.length > 0 ? (
               <>
-                <button type="button" onClick={toggleSelectAll} className="admin-button-secondary">
-                  {allPageSelected ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
+                <button type="button" onClick={toggleSelectAll} className="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition flex items-center">
+                  {allPageSelected ? <CheckSquare className="h-3.5 w-3.5 mr-1" /> : <Square className="h-3.5 w-3.5 mr-1" />}
                   <span>{allPageSelected ? 'Deselect Page' : 'Select Page'}</span>
                 </button>
 
                 {selectedVouchers.size > 0 ? (
-                  <button type="button" onClick={bulkDeleteVouchers} className="admin-button-danger">
-                    <Trash2 className="h-4 w-4" />
+                  <button type="button" onClick={bulkDeleteVouchers} className="px-3 py-2 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition flex items-center">
+                    <Trash2 className="h-3.5 w-3.5 mr-1" />
                     <span>Delete ({selectedVouchers.size})</span>
                   </button>
                 ) : null}
 
-                <button type="button" onClick={deleteAllVouchers} className="admin-button-danger">
-                  <Trash className="h-4 w-4" />
+                <button type="button" onClick={deleteAllVouchers} className="px-3 py-2 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition flex items-center">
+                  <Trash className="h-3.5 w-3.5 mr-1" />
                   <span>Delete Filtered</span>
                 </button>
 
-                <button type="button" onClick={() => setShowPrintModal(true)} className="admin-button-secondary">
-                  <Printer className="h-4 w-4" />
+                <button type="button" onClick={() => setShowPrintModal(true)} className="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition flex items-center">
+                  <Printer className="h-3.5 w-3.5 mr-1" />
                   <span>Print PDF</span>
                 </button>
               </>
             ) : null}
 
-            <button type="button" onClick={() => setShowCodes(!showCodes)} className="admin-button-secondary">
-              {showCodes ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            <button type="button" onClick={() => setShowCodes(!showCodes)} className="px-3 py-2 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition flex items-center">
+              {showCodes ? <EyeOff className="h-3.5 w-3.5 mr-1" /> : <Eye className="h-3.5 w-3.5 mr-1" />}
               <span>{showCodes ? 'Hide Codes' : 'Show Codes'}</span>
             </button>
 
@@ -440,48 +432,44 @@ const Vouchers = () => {
                 resetForm();
                 setShowModal(true);
               }}
-              className="admin-button-primary"
+              className="bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition flex items-center"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 mr-1.5" />
               <span>Generate Vouchers</span>
             </button>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="admin-card">
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search code, plan, user, or status"
-              className="admin-input pl-12"
-            />
-          </div>
+      <div className="px-8 mb-6">
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search vouchers..."
+                className="pl-9 pr-3 py-2 w-full border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900 text-sm"
+              />
+            </div>
 
-          <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="admin-select pl-12"
+              className="px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900 text-sm"
             >
               <option value="all">All Statuses</option>
               <option value="unused">Unused</option>
               <option value="used">Used</option>
               <option value="disabled">Disabled</option>
             </select>
-          </div>
 
-          <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
             <select
               value={planFilter}
               onChange={(event) => setPlanFilter(event.target.value)}
-              className="admin-select pl-12"
+              className="px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900 text-sm"
             >
               <option value="all">All Plans</option>
               {plans.map((plan) => (
@@ -492,86 +480,85 @@ const Vouchers = () => {
             </select>
           </div>
         </div>
-      </section>
+      </div>
 
       {loading ? (
-        <div className="admin-loading">
-          <div className="admin-loading-spinner" />
-          <p className="admin-empty-copy">Loading vouchers...</p>
+        <div className="px-8">
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+            <p className="ml-3 text-sm text-gray-600">Loading vouchers...</p>
+          </div>
         </div>
       ) : filteredVouchers.length === 0 ? (
-        <div className="admin-empty">
-          <div className="admin-empty-icon">
-            <Ticket className="h-8 w-8" />
-          </div>
-          <h3 className="admin-empty-title">{vouchers.length === 0 ? 'No vouchers generated yet' : 'No vouchers match your filters'}</h3>
-          <p className="admin-empty-copy">
-            {vouchers.length === 0
-              ? 'Generate your first batch to start issuing access codes with QR downloads and printable PDF cards.'
-              : 'Adjust the search or filter settings to see more vouchers.'}
-          </p>
-          {vouchers.length === 0 ? (
-            <div className="mt-6">
+        <div className="px-8">
+          <div className="text-center py-12">
+            <Ticket className="h-8 w-8 text-gray-400 mx-auto mb-3" />
+            <h3 className="text-sm font-medium text-gray-900">{vouchers.length === 0 ? 'No vouchers generated yet' : 'No vouchers match your filters'}</h3>
+            <p className="text-sm text-gray-500 mt-1">
+              {vouchers.length === 0
+                ? 'Generate your first batch to get started'
+                : 'Try adjusting your search or filters'}
+            </p>
+            {vouchers.length === 0 ? (
               <button
                 type="button"
                 onClick={() => {
                   resetForm();
                   setShowModal(true);
                 }}
-                className="admin-button-primary"
+                className="mt-4 bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition inline-flex items-center"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 mr-1" />
                 <span>Generate First Batch</span>
               </button>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       ) : (
-        <>
-          <section className="admin-list">
+        <div className="px-8">
+          <div className="space-y-3">
             {paginatedVouchers.map((voucher) => (
-              <article key={voucher.id} className="admin-list-card">
+              <div key={voucher.id} className="bg-white rounded-lg border border-gray-200 p-5">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                  <div className="flex min-w-0 gap-3 sm:gap-4">
+                  <div className="flex min-w-0 gap-3">
                     <button
                       type="button"
                       onClick={() => toggleVoucherSelection(voucher.id)}
-                      className="admin-button-icon shrink-0"
+                      className="p-1 text-gray-500 hover:text-gray-700 rounded shrink-0"
                       title={selectedVouchers.has(voucher.id) ? 'Deselect voucher' : 'Select voucher'}
                     >
                       {selectedVouchers.has(voucher.id) ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                     </button>
 
-                    <div className="admin-stat-icon !h-12 !w-12 shrink-0">{getStatusIcon(voucher.status)}</div>
+                    <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">{getStatusIcon(voucher.status)}</div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                        <code className="admin-code">{showCodes ? voucher.code : '••••••••••••'}</code>
+                        <code className="text-sm font-mono bg-gray-100 px-2 py-1 rounded">{showCodes ? voucher.code : '••••••••••••'}</code>
                         <span className={getStatusClass(voucher.status)}>
-                          {getStatusIcon(voucher.status)}
                           <span>{voucher.status}</span>
                         </span>
                         {showCodes ? (
-                          <button type="button" onClick={() => copyToClipboard(voucher.code)} className="admin-button-icon" title="Copy code">
-                            <Copy className="h-4 w-4" />
+                          <button type="button" onClick={() => copyToClipboard(voucher.code)} className="p-1 text-gray-500 hover:text-gray-700 rounded" title="Copy code">
+                            <Copy className="h-3.5 w-3.5" />
                           </button>
                         ) : null}
                       </div>
 
-                      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-                        <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">Plan</p>
-                          <p className="mt-2 break-words text-sm font-medium text-[#173A5E]">{voucher.plan_name}</p>
+                      <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-3">
+                        <div className="bg-gray-50 rounded-lg p-3">
+                          <p className="text-xs font-medium text-gray-600">Plan</p>
+                          <p className="text-xs text-gray-900 mt-1">{voucher.plan_name}</p>
                         </div>
 
-                        <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">Created</p>
-                          <p className="mt-2 text-sm text-[#173A5E]">{new Date(voucher.created_at).toLocaleDateString()}</p>
+                        <div className="bg-gray-50 rounded-lg p-3">
+                          <p className="text-xs font-medium text-gray-600">Created</p>
+                          <p className="text-xs text-gray-900 mt-1">{new Date(voucher.created_at).toLocaleDateString()}</p>
                         </div>
 
-                        <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5E7791]">Usage</p>
-                          <p className="mt-2 break-words text-sm text-[#173A5E]">
+                        <div className="bg-gray-50 rounded-lg p-3">
+                          <p className="text-xs font-medium text-gray-600">Usage</p>
+                          <p className="text-xs text-gray-900 mt-1">
                             {voucher.used_by_name ? `Used by ${voucher.used_by_name}` : 'Not redeemed'}
                           </p>
                         </div>
@@ -579,16 +566,15 @@ const Vouchers = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 xl:w-auto xl:justify-end">
-                    <button type="button" onClick={() => downloadQR(voucher.id)} className="admin-button-secondary" title="Download QR Code">
-                      <QrCode className="h-4 w-4" />
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => downloadQR(voucher.id)} className="px-3 py-1.5 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition flex items-center" title="Download QR Code">
+                      <QrCode className="h-3.5 w-3.5 mr-1" />
                       <span>QR</span>
-                      <Download className="h-4 w-4" />
                     </button>
 
                     {voucher.status === 'unused' && showCodes ? (
-                      <button type="button" onClick={() => copyToClipboard(voucher.code)} className="admin-button-secondary">
-                        <Copy className="h-4 w-4" />
+                      <button type="button" onClick={() => copyToClipboard(voucher.code)} className="px-3 py-1.5 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition flex items-center">
+                        <Copy className="h-3.5 w-3.5 mr-1" />
                         <span>Copy</span>
                       </button>
                     ) : null}
@@ -596,17 +582,17 @@ const Vouchers = () => {
                     <button
                       type="button"
                       onClick={() => deleteVoucher(voucher.id, voucher.code)}
-                      className="admin-button-danger"
+                      className="px-3 py-1.5 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition flex items-center"
                       title="Delete Voucher"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5 mr-1" />
                       <span>Delete</span>
                     </button>
                   </div>
                 </div>
-              </article>
+              </div>
             ))}
-          </section>
+          </div>
 
           <PaginationControls
             page={page}
@@ -617,181 +603,180 @@ const Vouchers = () => {
             pageSizeOptions={[10, 20, 50]}
             itemLabel="vouchers"
           />
-        </>
+        </div>
       )}
 
       {showModal ? (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal">
-            <button
-              type="button"
-              onClick={() => {
-                setShowModal(false);
-                resetForm();
-              }}
-              className="admin-close-button"
-              aria-label="Close voucher modal"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="mb-8 pr-12">
-              <div className="admin-card-title-row">
-                <div className="admin-hero-icon !h-14 !w-14">
-                  <Ticket className="h-6 w-6" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#173A5E]">Generate Access Vouchers</h2>
-                  <p className="mt-2 text-sm text-[#5E7791]">Voucher generation logic stays unchanged. This screen has only been redesigned.</p>
-                </div>
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="admin-field-label">Select Plan</label>
-                <select
-                  value={formData.plan_id}
-                  onChange={(e) => setFormData({ ...formData, plan_id: e.target.value })}
-                  className="admin-select"
-                  required
-                >
-                  <option value="">Choose a plan...</option>
-                  {plans.map((plan) => (
-                    <option key={plan.id} value={plan.id}>
-                      {plan.name} - {plan.up_mbps}/{plan.down_mbps} Mbps
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="admin-field-label">Number of Vouchers</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  value={formData.count}
-                  onChange={(e) => setFormData({ ...formData, count: e.target.value })}
-                  className="admin-input"
-                  placeholder="How many vouchers to generate?"
-                  required
-                />
-                <p className="admin-field-help">Generate between 1 and 100 vouchers per batch.</p>
-              </div>
-
-              <div>
-                <label className="admin-field-label">Expiry Date (optional)</label>
-                <input
-                  type="datetime-local"
-                  value={formData.expires_at}
-                  onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
-                  className="admin-input"
-                />
-                <p className="admin-field-help">Leave empty for vouchers that never expire.</p>
-              </div>
-
-              <div className="admin-note">
-                <div className="admin-card-title-row">
-                  <div className="admin-stat-icon !h-10 !w-10">
-                    <FileText className="h-4 w-4" />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-gray-100 rounded-lg">
+                    <Ticket className="h-5 w-5 text-gray-600" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-[#173A5E]">Batch output</h3>
-                    <p className="mt-1 text-sm text-[#5E7791]">Each voucher includes a unique code, QR asset, and plan association.</p>
+                    <h2 className="text-lg font-semibold text-gray-900">Generate Access Vouchers</h2>
+                    <p className="text-sm text-gray-500">Create access vouchers for users</p>
                   </div>
                 </div>
-              </div>
-
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                <button type="submit" className="admin-button-primary flex-1">
-                  <Ticket className="h-4 w-4" />
-                  <span>Generate Vouchers</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setShowModal(false);
                     resetForm();
                   }}
-                  className="admin-button-secondary flex-1"
+                  className="text-gray-400 hover:text-gray-600"
                 >
-                  Cancel
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-            </form>
+            </div>
+
+            <div className="p-6">
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Select Plan</label>
+                  <select
+                    value={formData.plan_id}
+                    onChange={(e) => setFormData({ ...formData, plan_id: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                    required
+                  >
+                    <option value="">Choose a plan...</option>
+                    {plans.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} - {plan.up_mbps}/{plan.down_mbps} Mbps
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Number of Vouchers</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={formData.count}
+                    onChange={(e) => setFormData({ ...formData, count: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                    placeholder="How many vouchers to generate?"
+                    required
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Generate between 1 and 100 vouchers per batch.</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Expiry Date (optional)</label>
+                  <input
+                    type="datetime-local"
+                    value={formData.expires_at}
+                    onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Leave empty for vouchers that never expire.</p>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-blue-600" />
+                    <div>
+                      <h3 className="text-sm font-medium text-blue-800">Batch Output</h3>
+                      <p className="text-xs text-blue-700 mt-0.5">Each voucher includes a unique code, QR asset, and plan association.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <button type="submit" className="flex-1 bg-gray-900 text-white px-4 py-2 rounded-md hover:bg-gray-800 transition flex items-center justify-center">
+                    <Ticket className="h-4 w-4 mr-2" />
+                    <span>Generate Vouchers</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowModal(false);
+                      resetForm();
+                    }}
+                    className="flex-1 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       ) : null}
 
       {showPrintModal ? (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal">
-            <button
-              type="button"
-              onClick={() => setShowPrintModal(false)}
-              className="admin-close-button"
-              aria-label="Close print modal"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="mb-8 pr-12">
-              <div className="admin-card-title-row">
-                <div className="admin-hero-icon !h-14 !w-14">
-                  <Printer className="h-6 w-6" />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-gray-100 rounded-lg">
+                    <Printer className="h-5 w-5 text-gray-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">Generate Voucher PDF</h2>
+                    <p className="text-sm text-gray-500">Create printable voucher cards</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold tracking-[-0.04em] text-[#173A5E]">Generate Voucher PDF</h2>
-                  <p className="mt-2 text-sm text-[#5E7791]">Create printable voucher cards using the existing PDF generation endpoints.</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPrintModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="p-6 space-y-4">
               <div>
-                <label className="admin-field-label">Hotel or Portal Name</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Hotel or Portal Name</label>
                 <input
                   type="text"
                   value={printSettings.hotelName}
                   onChange={(e) => setPrintSettings({ ...printSettings, hotelName: e.target.value })}
-                  className="admin-input"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
                   placeholder="Enter hotel or portal name"
                 />
-                <p className="admin-field-help">This name appears on each generated voucher card.</p>
+                <p className="text-xs text-gray-500 mt-1">This name appears on each generated voucher card.</p>
               </div>
 
-              <div className="admin-note">
-                <div className="admin-card-title-row">
-                  <div className="admin-stat-icon !h-10 !w-10">
-                    <FileText className="h-4 w-4" />
-                  </div>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-blue-600" />
                   <div>
-                    <h3 className="text-sm font-semibold text-[#173A5E]">PDF layout</h3>
-                    <p className="mt-1 text-sm text-[#5E7791]">
+                    <h3 className="text-sm font-medium text-blue-800">PDF Layout</h3>
+                    <p className="text-xs text-blue-700 mt-0.5">
                       Six compact voucher cards per page with the QR code, voucher code, and usage instructions.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-2">
                 {selectedVouchers.size > 0 ? (
-                  <button type="button" onClick={() => generatePDF(true)} className="admin-button-primary flex-1">
-                    <Printer className="h-4 w-4" />
+                  <button type="button" onClick={() => generatePDF(true)} className="w-full bg-gray-900 text-white px-4 py-2 rounded-md hover:bg-gray-800 transition flex items-center justify-center">
+                    <Printer className="h-4 w-4 mr-2" />
                     <span>Print Selected ({selectedVouchers.size})</span>
                   </button>
                 ) : null}
 
-                <button type="button" onClick={() => generatePDF(false)} className="admin-button-secondary flex-1">
-                  <FileText className="h-4 w-4" />
+                <button type="button" onClick={() => generatePDF(false)} className="w-full px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition flex items-center justify-center">
+                  <FileText className="h-4 w-4 mr-2" />
                   <span>Print Filtered ({filteredVouchers.length})</span>
                 </button>
-              </div>
 
-              <button type="button" onClick={() => setShowPrintModal(false)} className="admin-button-secondary w-full">
-                Cancel
-              </button>
+                <button type="button" onClick={() => setShowPrintModal(false)} className="w-full px-4 py-2 text-gray-600 hover:text-gray-800 transition">
+                  Cancel
+                </button>
+              </div>
             </div>
           </div>
         </div>

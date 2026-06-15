@@ -1,9 +1,0 @@
-{
-  "platforms": ["ios", "android"],
-  "ios": {
-    "modules": ["SatevaWireGuardModule"]
-  },
-  "android": {
-    "modules": ["com.sateva.wireguard.SatevaWireGuardModule"]
-  }
-}

@@ -40,3 +40,9 @@ npm start  # expo start
 - Set NODE_ENV=development in hotspot/.env for local dev
 - Admin login was getting 404 because backend server crashed (port 3001 was in use)
 - Killed stale processes on ports 3000/3001
+
+
+
+
+
+

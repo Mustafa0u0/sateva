@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sateva MDM User Manual</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #ffffff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            border-bottom: 3px solid #0B2038;
+            padding-bottom: 30px;
+        }
+        
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #0B2038 0%, #1e40af 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0B2038;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #6b7280;
+            font-weight: 400;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0B2038;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .subsection {
+            margin-bottom: 30px;
+        }
+        
+        .subsection-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 15px;
+        }
+        
+        .step-container {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #0B2038;
+            color: white;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .step:last-child {
+            margin-bottom: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        
+        .warning-box {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .warning-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .warning-icon {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .info-title {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .success-box {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        
+        .success-title {
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .code-block {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 16px 0;
+            overflow-x: auto;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+        
+        .feature-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .screenshot-placeholder {
+            background: #f3f4f6;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            color: #6b7280;
+            margin: 20px 0;
+        }
+        
+        @media print {
+            .container {
+                max-width: none;
+                padding: 20px;
+            }
+            
+            .section {
+                page-break-inside: avoid;
+            }
+            
+            .step-container {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">SATEVA</div>
+            <h1 class="title">MDM System User Manual</h1>
+            <p class="subtitle">Complete Guide to Device Enrollment and Management</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="section">
+            <h2 class="section-title">📋 Table of Contents</h2>
+            <ol style="line-height: 2; color: #374151;">
+                <li><a href="#overview" style="color: #0B2038; text-decoration: none;">System Overview</a></li>
+                <li><a href="#admin-setup" style="color: #0B2038; text-decoration: none;">Admin: Setting Up Device Enrollment</a></li>
+                <li><a href="#device-enrollment" style="color: #0B2038; text-decoration: none;">Device Enrollment Process</a></li>
+                <li><a href="#post-enrollment" style="color: #0B2038; text-decoration: none;">After Enrollment: Device Management</a></li>
+                <li><a href="#mobile-app" style="color: #0B2038; text-decoration: none;">Mobile App Experience</a></li>
+                <li><a href="#troubleshooting" style="color: #0B2038; text-decoration: none;">Troubleshooting</a></li>
+            </ol>
+        </div>
+
+        <!-- System Overview -->
+        <div class="section" id="overview">
+            <h2 class="section-title">🌟 System Overview</h2>
+            
+            <div class="info-box">
+                <div class="info-title">
+                    <span class="warning-icon">ℹ️</span>
+                    What is Sateva MDM?
+                </div>
+                <p>Sateva's Mobile Device Management (MDM) system allows you to remotely manage Android devices that broadcast WiFi hotspots. These devices automatically connect to the internet, establish secure VPN tunnels, and provide paid WiFi access to customers.</p>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">Device Management</div>
+                    <div class="feature-description">Remote control, monitoring, and configuration of Android broadcast devices</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-title">Security Policies</div>
+                    <div class="feature-description">Enforce WiFi credentials, VPN settings, and security configurations</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">Real-time Monitoring</div>
+                    <div class="feature-description">Live status updates, usage analytics, and revenue tracking</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <div class="feature-title">Auto-deployment</div>
+                    <div class="feature-description">Automatic app installation and configuration via managed Google Play</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Setup -->
+        <div class="section" id="admin-setup">
+            <h2 class="section-title">👨‍💼 Admin: Setting Up Device Enrollment</h2>
+            
+            <div class="subsection">
+                <h3 class="subsection-title">Step 1: Access MDM Dashboard</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Open Admin Portal</div>
+                            <div class="step-description">Navigate to: <strong>http://localhost:3000</strong> (or your server URL)</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Login as Administrator</div>
+                            <div class="step-description">Username: <code>admin</code> | Password: <code>admin123</code></div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Navigate to MDM</div>
+                            <div class="step-description">Click on the "MDM" menu item in the sidebar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Step 2: Create New Device</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Click "Enroll Device"</div>
+                            <div class="step-description">Look for the blue "Enroll Device" button in the top-right corner</div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Fill Device Information</div>
+                            <div class="step-description">
+                                <strong>Required:</strong> Device Name (e.g., "Sateva-Device-001")<br>
+                                <strong>Optional:</strong> Serial Number, IMEI, Device Model, Group
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Generate QR Code</div>
+                            <div class="step-description">Click "Generate Enrollment QR" to create the enrollment QR code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-title">
+                    <span class="warning-icon">⚠️</span>
+                    Important Notes
+                </div>
+                <ul>
+                    <li>QR codes expire after 24 hours - generate fresh codes for each enrollment</li>
+                    <li>Each QR code can only be used once per device</li>
+                    <li>Keep the QR code secure - anyone with access can enroll devices</li>
+                </ul>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [SCREENSHOT: MDM Dashboard showing "Enroll Device" button and enrollment form]
+            </div>
+        </div>
+
+        <!-- Device Enrollment -->
+        <div class="section" id="device-enrollment">
+            <h2 class="section-title">📱 Device Enrollment Process</h2>
+
+            <div class="warning-box">
+                <div class="warning-title">
+                    <span class="warning-icon">🚨</span>
+                    Prerequisites
+                </div>
+                <ul>
+                    <li><strong>Factory reset</strong> the Android device before enrollment</li>
+                    <li>Have the QR code ready (from admin dashboard)</li>
+                    <li>Ensure stable WiFi connection during setup</li>
+                    <li>Device must be running Android 7.0+ with Google Play Services</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Enrollment Steps</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Factory Reset Device</div>
+                            <div class="step-description">
+                                Go to Settings → System → Reset options → Erase all data (factory reset)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Start Initial Setup</div>
+                            <div class="step-description">
+                                Power on device and begin Android setup process. Connect to WiFi when prompted.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Activate QR Code Mode</div>
+                            <div class="step-description">
+                                <strong>On the "Hi there" welcome screen, tap 6 times in the same spot.</strong><br>
+                                The camera will open for QR code scanning.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <div class="step-title">Scan Enrollment QR Code</div>
+                            <div class="step-description">
+                                Point the camera at the QR code from your admin dashboard. The device will automatically detect and process the code.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <div class="step-title">Automatic Configuration</div>
+                            <div class="step-description">
+                                Device will download management profile, install the Sateva app, and apply security policies. This may take 5-10 minutes.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <div class="step-content">
+                            <div class="step-title">Complete Setup</div>
+                            <div class="step-description">
+                                Follow remaining setup prompts. The device will show as "Enrolled" in the admin dashboard.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-box">
+                <div class="success-title">
+                    <span class="warning-icon">✅</span>
+                    Enrollment Complete!
+                </div>
+                <p>Your device is now managed by Sateva MDM. The Sateva mobile app will launch automatically and begin broadcasting the WiFi hotspot.</p>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [SCREENSHOTS: Android setup screens showing welcome screen, QR scanning, and enrollment progress]
+            </div>
+        </div>
+
+        <!-- Post Enrollment -->
+        <div class="section" id="post-enrollment">
+            <h2 class="section-title">⚙️ After Enrollment: Device Management</h2>
+
+            <div class="subsection">
+                <h3 class="subsection-title">What Happens Automatically</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📶</div>
+                        <div class="feature-title">WiFi Configuration</div>
+                        <div class="feature-description">Device connects to upstream internet automatically using pushed credentials</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔐</div>
+                        <div class="feature-title">VPN Tunnel</div>
+                        <div class="feature-description">WireGuard VPN establishes secure connection to Sateva servers</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📡</div>
+                        <div class="feature-title">Hotspot Broadcast</div>
+                        <div class="feature-description">Device begins broadcasting customer WiFi with configured SSID and password</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">Status Reporting</div>
+                        <div class="feature-description">Device reports status, usage, and revenue data every 30 seconds</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Admin Dashboard Features</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📊</div>
+                        <div class="step-content">
+                            <div class="step-title">Real-time Monitoring</div>
+                            <div class="step-description">
+                                View live device status including WiFi connection, VPN status, connected users, and revenue
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔧</div>
+                        <div class="step-content">
+                            <div class="step-title">Remote Commands</div>
+                            <div class="step-description">
+                                Send commands: Reboot, Lock, Unlock, Wipe, Restart Network, Reset Password
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📋</div>
+                        <div class="step-content">
+                            <div class="step-title">Policy Management</div>
+                            <div class="step-description">
+                                Configure WiFi credentials, VPN settings, hotspot SSID, security policies, and app restrictions
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📈</div>
+                        <div class="step-content">
+                            <div class="step-title">Analytics & Reports</div>
+                            <div class="step-description">
+                                Track data usage, user connections, revenue, and device performance across your fleet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [SCREENSHOT: Admin dashboard showing device list with status indicators, commands, and analytics]
+            </div>
+        </div>
+
+        <!-- Mobile App Experience -->
+        <div class="section" id="mobile-app">
+            <h2 class="section-title">📱 Mobile App Experience</h2>
+
+            <div class="info-box">
+                <div class="info-title">
+                    <span class="warning-icon">💡</span>
+                    Dual Purpose Application
+                </div>
+                <p>The Sateva mobile app serves two different purposes depending on the device:</p>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">For Regular Customers (Non-MDM Devices)</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📱</div>
+                        <div class="step-content">
+                            <div class="step-title">Normal App Experience</div>
+                            <div class="step-description">
+                                <strong>Download:</strong> Regular install from Google Play Store<br>
+                                <strong>Features:</strong> Find hotspots, purchase data packages, connect to WiFi, monitor usage
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔍</div>
+                        <div class="step-content">
+                            <div class="step-title">Main App Sections</div>
+                            <div class="step-description">
+                                <strong>Home:</strong> Available hotspots and connection status<br>
+                                <strong>Packages:</strong> Data plans ($5, $10, $20) and purchase options<br>
+                                <strong>VPN:</strong> Personal VPN connection settings<br>
+                                <strong>Usage:</strong> Data consumption and session history<br>
+                                <strong>Profile:</strong> Account settings and language preferences
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">For MDM-Enrolled Devices (Broadcast Devices)</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">🔐</div>
+                        <div class="step-content">
+                            <div class="step-title">Hidden Admin Features</div>
+                            <div class="step-description">
+                                The app detects MDM enrollment and enables special admin features that regular customers never see.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">👆</div>
+                        <div class="step-content">
+                            <div class="step-title">Accessing Device Status Screen</div>
+                            <div class="step-description">
+                                <strong>How:</strong> Long-press the Sateva logo on the Home screen (hold for 2-3 seconds)<br>
+                                <strong>Result:</strong> Opens hidden Device Status screen with admin controls
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Device Status Screen (MDM Only)</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📡</div>
+                        <div class="step-content">
+                            <div class="step-title">Upstream WiFi Status</div>
+                            <div class="step-description">
+                                Shows connected SSID, signal strength, and connection status with green/red indicators
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔒</div>
+                        <div class="step-content">
+                            <div class="step-title">VPN Tunnel Status</div>
+                            <div class="step-description">
+                                Displays WireGuard connection status, uptime, and tunnel health
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📶</div>
+                        <div class="step-content">
+                            <div class="step-title">Hotspot Broadcast Status</div>
+                            <div class="step-description">
+                                Shows broadcast SSID, number of connected customers, and broadcasting status
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📊</div>
+                        <div class="step-content">
+                            <div class="step-title">Today's Statistics</div>
+                            <div class="step-description">
+                                Real-time data: Data delivered (MB), users served, revenue earned ($)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔧</div>
+                        <div class="step-content">
+                            <div class="step-title">Admin Controls</div>
+                            <div class="step-description">
+                                <strong>Restart WiFi:</strong> Reconnect to upstream internet<br>
+                                <strong>Restart VPN:</strong> Reset WireGuard tunnel<br>
+                                <strong>View Logs:</strong> See device event history and troubleshooting info
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-title">
+                    <span class="warning-icon">🔒</span>
+                    Security Note
+                </div>
+                <p><strong>The Device Status screen is completely invisible to regular customers.</strong> On non-MDM devices, long-pressing the Sateva logo does nothing. This ensures customers have a clean, simple experience while giving technicians full device access.</p>
+            </div>
+
+            <div class="screenshot-placeholder">
+                [SCREENSHOTS: Customer app interface vs. MDM device status screen comparison]
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="section" id="troubleshooting">
+            <h2 class="section-title">🔧 Troubleshooting</h2>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Common Enrollment Issues</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">❌</div>
+                        <div class="step-content">
+                            <div class="step-title">QR Code Not Scanning</div>
+                            <div class="step-description">
+                                <strong>Solution:</strong> Ensure device was factory reset, tap exactly 6 times on welcome screen, verify QR code hasn't expired (24h limit), generate new QR code if needed
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">📱</div>
+                        <div class="step-content">
+                            <div class="step-title">App Not Installing</div>
+                            <div class="step-description">
+                                <strong>Solution:</strong> Check internet connection, verify Google Play Services are enabled, ensure app is published to managed Google Play, wait 10-15 minutes for deployment
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔌</div>
+                        <div class="step-content">
+                            <div class="step-title">Device Shows as Offline</div>
+                            <div class="step-description">
+                                <strong>Solution:</strong> Check WiFi connection, verify MDM webhook URL is accessible, restart device, check firewall settings, ensure mobile-platform-backend is running
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Device Status Issues</h3>
+                <div class="step-container">
+                    <div class="step">
+                        <div class="step-number">📶</div>
+                        <div class="step-content">
+                            <div class="step-title">WiFi Connection Failed</div>
+                            <div class="step-description">
+                                <strong>Check:</strong> WiFi credentials in MDM policies, signal strength, network availability<br>
+                                <strong>Fix:</strong> Update WiFi policy in admin dashboard, use "Restart WiFi" button in device status screen
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🔒</div>
+                        <div class="step-content">
+                            <div class="step-title">VPN Tunnel Down</div>
+                            <div class="step-description">
+                                <strong>Check:</strong> VPN server availability, WireGuard configuration, internet connectivity<br>
+                                <strong>Fix:</strong> Use "Restart VPN" button, verify VPN policy settings, check server logs
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">🚫</div>
+                        <div class="step-content">
+                            <div class="step-title">Hotspot Not Broadcasting</div>
+                            <div class="step-description">
+                                <strong>Check:</strong> Device permissions, hotspot policy configuration, Android hotspot settings<br>
+                                <strong>Fix:</strong> Update hotspot policy, restart device, check device admin permissions
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Emergency Procedures</h3>
+                <div class="warning-box">
+                    <div class="warning-title">
+                        <span class="warning-icon">🚨</span>
+                        Device Unresponsive
+                    </div>
+                    <ol>
+                        <li><strong>Remote Reboot:</strong> Use "Reboot" command in admin dashboard</li>
+                        <li><strong>Factory Reset:</strong> Use "Wipe" command (will require re-enrollment)</li>
+                        <li><strong>Physical Access:</strong> Manual power cycle or factory reset via device settings</li>
+                        <li><strong>Last Resort:</strong> Retire device in dashboard and set up new enrollment</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="subsection">
+                <h3 class="subsection-title">Support Information</h3>
+                <div class="info-box">
+                    <div class="info-title">
+                        <span class="warning-icon">📞</span>
+                        Getting Help
+                    </div>
+                    <p><strong>Admin Dashboard:</strong> http://localhost:3000 (or your server URL)<br>
+                    <strong>System Requirements:</strong> Android 7.0+, Google Play Services, Stable internet<br>
+                    <strong>Log Files:</strong> Available in Device Status screen → View Logs<br>
+                    <strong>Status API:</strong> Real-time device monitoring via MDM dashboard</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 60px; padding-top: 30px; border-top: 2px solid #e5e7eb; color: #6b7280;">
+            <p style="margin-bottom: 10px;">© 2026 Sateva Technologies</p>
+            <p>MDM System User Manual - Version 1.0</p>
+        </div>
+    </div>
+</body>
+</html>

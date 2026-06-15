@@ -124,11 +124,23 @@ const unenrollDevice = (googleDeviceId) =>
     return res.data || {};
   });
 
+// Send a command to a device (lock, reboot, wipe, etc.)
+const sendCommand = (googleDeviceId, commandJson) =>
+  run('sendCommand', async () => {
+    const client = await getClient();
+    const res = await client.enterprises.devices.issueCommand({
+      name: `${enterpriseName()}/devices/${googleDeviceId}`,
+      requestBody: commandJson
+    });
+    return res.data || {};
+  });
+
 module.exports = {
   isConfigured,
   createEnrollmentToken,
   getEnrollmentStatus,
   pushPolicy,
   getDeviceStatus,
-  unenrollDevice
+  unenrollDevice,
+  sendCommand
 };

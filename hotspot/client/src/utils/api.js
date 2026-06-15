@@ -100,7 +100,10 @@ export const mdmAPI = {
   listPolicies: (deviceId) => api.get(`/admin/mdm/policies/${deviceId}`),
   createPolicy: (type, data) => api.post(`/admin/mdm/policies/${type}`, data),
   updatePolicy: (id, data) => api.put(`/admin/mdm/policies/${id}`, data),
-  pushPolicy: (id) => api.post(`/admin/mdm/policies/${id}/push`),
+  pushPolicy: (deviceId, type, config) => api.post(`/admin/mdm/policies/${type}`, { device_id: deviceId, config }),
+  
+  // Device commands
+  sendCommand: (deviceId, command) => api.post(`/admin/mdm/devices/${deviceId}/command`, { command }),
 };
 
 export default api;

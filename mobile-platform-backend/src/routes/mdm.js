@@ -61,6 +61,7 @@ const webhookSchema = Joi.object({
   revenue_today_cents: Joi.number().integer().min(0).optional()
 }).unknown(true);
 
+// Device status webhook (from hotspot devices)
 router.post('/webhook/status', verifyWebhookSignature, async (req, res) => {
   try {
     const payload = await webhookSchema.validateAsync(req.body, { abortEarly: false });
@@ -103,6 +104,50 @@ router.post('/webhook/status', verifyWebhookSignature, async (req, res) => {
   }
 });
 
+// Google MDM enrollment webhook (when device actually enrolls with Google)
+const enrollmentWebhookSchema = Joi.object({
+  device_id: Joi.string().required(),
+  google_device_id: Joi.string().required(),
+  action: Joi.string().valid('enrolled', 'unenrolled').required()
+}).unknown(true);
+
+router.post('/webhook/enrollment', async (req, res) => {
+  try {
+    const payload = await enrollmentWebhookSchema.validateAsync(req.body, { abortEarly: false });
+
+    const device = await db.get('SELECT * FROM mdm_devices WHERE id = ?', [payload.device_id]);
+    if (!device) {
+      return res.status(404).json({ error: 'Unknown device' });
+    }
+
+    if (payload.action === 'enrolled') {
+      // Update device with google_device_id and set status to enrolled
+      await db.run(
+        `UPDATE mdm_devices 
+         SET google_device_id = ?, enrollment_status = 'enrolled', updated_at = CURRENT_TIMESTAMP 
+         WHERE id = ?`,
+        [payload.google_device_id, device.id]
+      );
+    } else if (payload.action === 'unenrolled') {
+      // Remove google_device_id and set status to pending
+      await db.run(
+        `UPDATE mdm_devices 
+         SET google_device_id = NULL, enrollment_status = 'pending', updated_at = CURRENT_TIMESTAMP 
+         WHERE id = ?`,
+        [device.id]
+      );
+    }
+
+    res.json({ received: true });
+  } catch (error) {
+    if (error.isJoi) {
+      return res.status(400).json({ error: 'Invalid enrollment payload', fields: formatValidationError(error) });
+    }
+    console.error('MDM enrollment webhook error:', error);
+    res.status(500).json({ error: 'Failed to record enrollment status' });
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Gate 2: everything below requires the admin secret (x-admin-secret).
 // ---------------------------------------------------------------------------
@@ -111,17 +156,56 @@ router.use(requireAdminSecret);
 // ----- Devices -------------------------------------------------------------
 const deviceSchema = Joi.object({
   name: Joi.string().min(1).max(120).required(),
-  serial_number: Joi.string().max(120).allow('', null).optional()
+  serial_number: Joi.string().max(120).allow('', null).optional(),
+  imei: Joi.string().max(20).allow('', null).optional(),
+  model: Joi.string().max(120).allow('', null).optional(),
+  group: Joi.string().max(50).allow('', null).optional().default('default')
 });
 
 router.post('/devices', async (req, res) => {
   try {
     const payload = await deviceSchema.validateAsync(req.body, { abortEarly: false });
     const id = uuid();
+    
+    // First, check if the table has these columns, if not add them
+    try {
+      await db.run(`
+        ALTER TABLE mdm_devices 
+        ADD COLUMN imei TEXT
+      `);
+    } catch (e) {
+      // Column might already exist
+    }
+    
+    try {
+      await db.run(`
+        ALTER TABLE mdm_devices 
+        ADD COLUMN model TEXT
+      `);
+    } catch (e) {
+      // Column might already exist
+    }
+    
+    try {
+      await db.run(`
+        ALTER TABLE mdm_devices 
+        ADD COLUMN device_group TEXT DEFAULT 'default'
+      `);
+    } catch (e) {
+      // Column might already exist
+    }
+    
     await db.run(
-      `INSERT INTO mdm_devices (id, name, serial_number, enrollment_status)
-       VALUES (?, ?, ?, 'pending')`,
-      [id, payload.name, payload.serial_number || null]
+      `INSERT INTO mdm_devices (id, name, serial_number, imei, model, device_group, enrollment_status)
+       VALUES (?, ?, ?, ?, ?, ?, 'pending')`,
+      [
+        id, 
+        payload.name, 
+        payload.serial_number || null,
+        payload.imei || null,
+        payload.model || null,
+        payload.group || 'default'
+      ]
     );
     const device = await db.get('SELECT * FROM mdm_devices WHERE id = ?', [id]);
     res.status(201).json({ device });
@@ -146,7 +230,16 @@ router.get('/devices', async (req, res) => {
        )
        ORDER BY d.created_at DESC`
     );
-    res.json({ devices });
+    
+    // Ensure enrollment status is consistent with google_device_id presence
+    const correctedDevices = devices.map(device => ({
+      ...device,
+      enrollment_status: device.google_device_id ? 
+        (device.enrollment_status === 'retired' ? 'retired' : 'enrolled') : 
+        (device.enrollment_status === 'retired' ? 'retired' : 'pending')
+    }));
+    
+    res.json({ devices: correctedDevices });
   } catch (error) {
     console.error('MDM list devices error:', error);
     res.status(500).json({ error: 'Failed to load devices' });
@@ -225,8 +318,10 @@ router.post('/devices/:id/enroll', async (req, res) => {
       ]
     );
 
+    // Keep status as 'pending' until device actually enrolls with Google
+    // Status will be updated to 'enrolled' when Google sends webhook notification
     await db.run(
-      "UPDATE mdm_devices SET enrollment_status = 'enrolled', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      "UPDATE mdm_devices SET updated_at = CURRENT_TIMESTAMP WHERE id = ?",
       [device.id]
     );
 
@@ -297,6 +392,24 @@ const policySchemas = {
       )
       .default([]),
     enforcement: Joi.string().valid('throttle', 'block').default('block')
+  }),
+  security: Joi.object({
+    require_password: Joi.boolean().default(true),
+    min_password_length: Joi.number().integer().min(4).max(16).default(6),
+    password_quality: Joi.string().valid('any', 'numeric', 'alphabetic', 'alphanumeric', 'complex').default('numeric'),
+    screen_lock_timeout: Joi.number().integer().min(0).default(60),
+    max_failed_attempts: Joi.number().integer().min(3).max(10).default(5),
+    encryption_required: Joi.boolean().default(false),
+    developer_options_disabled: Joi.boolean().default(true),
+    factory_reset_disabled: Joi.boolean().default(false)
+  }),
+  apps: Joi.object({
+    allowed_apps: Joi.array().items(Joi.string()).default([]),
+    blocked_apps: Joi.array().items(Joi.string()).default([]),
+    system_apps_disabled: Joi.boolean().default(false),
+    install_unknown_sources: Joi.boolean().default(false),
+    auto_update_mode: Joi.string().valid('default', 'postpone', 'wifi_only').default('wifi_only'),
+    default_permission_policy: Joi.string().valid('prompt', 'grant', 'deny').default('prompt')
   })
 };
 
@@ -339,6 +452,8 @@ router.post('/policies/vpn', createPolicyHandler('vpn'));
 router.post('/policies/hotspot', createPolicyHandler('hotspot'));
 router.post('/policies/branding', createPolicyHandler('branding'));
 router.post('/policies/quota', createPolicyHandler('quota'));
+router.post('/policies/security', createPolicyHandler('security'));
+router.post('/policies/apps', createPolicyHandler('apps'));
 
 router.get('/policies/:deviceId', async (req, res) => {
   try {
@@ -422,6 +537,43 @@ const serializePolicyForAmapi = (policyType, config) => {
       return { sateva: { branding: config } };
     case 'quota':
       return { sateva: { quota: config } };
+    case 'security':
+      return {
+        passwordRequirements: config.require_password ? {
+          passwordMinimumLength: config.min_password_length || 6,
+          passwordQuality: config.password_quality === 'complex' ? 'COMPLEXITY_HIGH' :
+                          config.password_quality === 'alphanumeric' ? 'COMPLEXITY_MEDIUM' :
+                          config.password_quality === 'alphabetic' ? 'COMPLEXITY_LOW' :
+                          'NUMERIC',
+          maximumFailedPasswordsForWipe: config.max_failed_attempts || 5
+        } : undefined,
+        screenCaptureDisabled: false,
+        factoryResetDisabled: Boolean(config.factory_reset_disabled),
+        debuggingFeaturesAllowed: !Boolean(config.developer_options_disabled),
+        sateva: { security: config }
+      };
+    case 'apps':
+      return {
+        applications: [
+          ...config.allowed_apps?.map(pkg => ({
+            packageName: pkg,
+            installType: 'FORCE_INSTALLED'
+          })) || [],
+          ...config.blocked_apps?.map(pkg => ({
+            packageName: pkg,
+            installType: 'BLOCKED'
+          })) || []
+        ],
+        systemAppsDisabled: Boolean(config.system_apps_disabled),
+        unknownSourcesAllowed: Boolean(config.install_unknown_sources),
+        autoUpdateMode: config.auto_update_mode === 'postpone' ? 'POSTPONE' : 
+                       config.auto_update_mode === 'wifi_only' ? 'WIFI_ONLY' : 
+                       'AUTO_UPDATE_DEFAULT',
+        defaultPermissionPolicy: config.default_permission_policy === 'grant' ? 'GRANT' :
+                                config.default_permission_policy === 'deny' ? 'DENY' :
+                                'PROMPT',
+        sateva: { apps: config }
+      };
     default:
       return { sateva: { [policyType]: config } };
   }
@@ -457,6 +609,98 @@ router.post('/policies/:id/push', async (req, res) => {
   } catch (error) {
     console.error('MDM push policy error:', error);
     res.status(500).json({ error: 'Failed to push policy' });
+  }
+});
+
+// ----- Device Commands -----------------------------------------------------
+router.post('/devices/:id/command', async (req, res) => {
+  try {
+    const device = await db.get('SELECT * FROM mdm_devices WHERE id = ?', [req.params.id]);
+    if (!device) {
+      return res.status(404).json({ error: 'Device not found' });
+    }
+    
+    if (!device.google_device_id) {
+      return res.status(409).json({ error: 'Device is not enrolled with Google yet' });
+    }
+    
+    const { command } = req.body;
+    const validCommands = ['reboot', 'lock', 'unlock', 'wipe', 'sync', 'disable_network', 'enable_network', 'reset_password'];
+    
+    if (!command || !validCommands.includes(command)) {
+      return res.status(400).json({ 
+        error: 'Invalid command',
+        validCommands: validCommands
+      });
+    }
+    
+    let amapiCommand = {};
+    
+    switch (command) {
+      case 'reboot':
+        amapiCommand = { type: 'REBOOT' };
+        break;
+      case 'lock':
+        amapiCommand = { type: 'LOCK' };
+        break;
+      case 'unlock':
+        amapiCommand = { type: 'UNLOCK' };
+        break;
+      case 'wipe':
+        amapiCommand = { type: 'RESET_PASSWORD', resetPasswordFlags: ['WIPE_DATA'] };
+        break;
+      case 'reset_password':
+        amapiCommand = { type: 'RESET_PASSWORD' };
+        break;
+      case 'sync':
+        amapiCommand = { type: 'DEVICE_REQUEST_SYNC' };
+        break;
+      case 'disable_network':
+        amapiCommand = { 
+          type: 'SET_NEW_POLICY',
+          policy: { 
+            dataRoamingDisabled: true,
+            wifiConfigDisabled: true,
+            sateva: { network_disabled: true }
+          }
+        };
+        break;
+      case 'enable_network':
+        amapiCommand = { 
+          type: 'SET_NEW_POLICY',
+          policy: { 
+            dataRoamingDisabled: false,
+            wifiConfigDisabled: false,
+            sateva: { network_disabled: false }
+          }
+        };
+        break;
+      default:
+        return res.status(400).json({ error: 'Unsupported command' });
+    }
+    
+    const result = await googleAmapi.sendCommand(device.google_device_id, amapiCommand);
+    if (!result.success) {
+      return res.status(502).json({ error: `Failed to send command: ${result.error}` });
+    }
+    
+    // Log command in database
+    await db.run(
+      `INSERT INTO mdm_command_log (id, device_id, command, status, created_at)
+       VALUES (?, ?, ?, 'sent', CURRENT_TIMESTAMP)`,
+      [uuid(), device.id, command]
+    );
+    
+    res.json({ 
+      success: true, 
+      command: command,
+      device_id: device.id,
+      message: `Command '${command}' sent successfully`
+    });
+    
+  } catch (error) {
+    console.error('MDM command error:', error);
+    res.status(500).json({ error: 'Failed to send command' });
   }
 });
 

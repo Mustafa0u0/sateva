@@ -235,13 +235,13 @@ const Sessions = () => {
   const getStatusClass = (status) => {
     switch (status) {
       case 'active':
-        return 'admin-badge admin-status-active';
+        return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-green-50 text-green-700';
       case 'expired':
-        return 'admin-badge admin-status-danger';
+        return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-red-50 text-red-700';
       case 'closed':
-        return 'admin-badge admin-status-neutral';
+        return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-gray-50 text-gray-700';
       default:
-        return 'admin-badge admin-status-neutral';
+        return 'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-gray-50 text-gray-700';
     }
   };
 
@@ -259,67 +259,67 @@ const Sessions = () => {
   };
 
   return (
-    <div className="admin-page">
-      <section className="admin-hero">
-        <div className="admin-hero-grid">
-          <div className="admin-hero-copy">
-            <div className="admin-hero-icon">
-              <Activity className="h-7 w-7 sm:h-8 sm:w-8" />
+    <div className="p-8">
+      <div className="bg-white border-b border-gray-200 px-8 py-6 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-gray-100 rounded-lg">
+              <Activity className="h-5 w-5 text-gray-600" />
             </div>
-            <div className="min-w-0">
-              <h1 className="admin-title">Sessions</h1>
-              <p className="admin-subtitle">
+            <div>
+              <h1 className="text-2xl font-semibold text-gray-900">Sessions</h1>
+              <p className="text-sm text-gray-600 mt-1">
                 Monitor active and expired sessions with responsive cards, search, filters, and paged results.
               </p>
             </div>
           </div>
 
-          <div className="admin-toolbar">
+          <div className="flex flex-wrap items-center gap-2">
             {paginatedSessions.length > 0 ? (
               <>
-                <button type="button" onClick={toggleSelectAll} className="admin-button-secondary">
+                <button type="button" onClick={toggleSelectAll} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
                   <CheckSquare className="h-4 w-4" />
                   <span>Select Page</span>
                 </button>
 
                 {selectedSessions.size > 0 ? (
-                  <button type="button" onClick={bulkDeleteSessions} className="admin-button-danger">
+                  <button type="button" onClick={bulkDeleteSessions} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700">
                     <Trash2 className="h-4 w-4" />
                     <span>Delete ({selectedSessions.size})</span>
                   </button>
                 ) : null}
 
-                <button type="button" onClick={deleteAllSessions} className="admin-button-danger">
+                <button type="button" onClick={deleteAllSessions} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700">
                   <Trash className="h-4 w-4" />
                   <span>Delete Filtered</span>
                 </button>
               </>
             ) : null}
 
-            <div className="admin-badge admin-status-active">
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded bg-green-50 text-green-700">
               <span className="h-2 w-2 rounded-full bg-current" />
               <span>Live refresh every 30s</span>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="admin-card">
+      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search user, IP, or plan"
-              className="admin-input pl-12"
+              className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
 
           <div className="relative">
-            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E7791]" />
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="admin-select pl-12">
+            <Filter className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="w-full pl-12 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none">
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
               <option value="expired">Expired</option>
@@ -327,20 +327,22 @@ const Sessions = () => {
             </select>
           </div>
         </div>
-      </section>
+      </div>
 
       {loading ? (
-        <div className="admin-loading">
-          <div className="admin-loading-spinner" />
-          <p className="admin-empty-copy">Loading sessions...</p>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <p className="text-gray-600 mt-4">Loading sessions...</p>
         </div>
       ) : filteredSessions.length === 0 ? (
-        <div className="admin-empty">
-          <div className="admin-empty-icon">
-            <Users className="h-8 w-8" />
+        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+          <div className="flex justify-center mb-4">
+            <div className="p-3 bg-gray-100 rounded-lg">
+              <Users className="h-8 w-8 text-gray-400" />
+            </div>
           </div>
-          <h3 className="admin-empty-title">{sessions.length === 0 ? 'No sessions available' : 'No sessions match your filters'}</h3>
-          <p className="admin-empty-copy">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">{sessions.length === 0 ? 'No sessions available' : 'No sessions match your filters'}</h3>
+          <p className="text-gray-600">
             {sessions.length === 0
               ? 'Live session cards will appear here when users connect through the VPN.'
               : 'Adjust the search or filter settings to see more sessions.'}
@@ -355,25 +357,25 @@ const Sessions = () => {
                 : 0;
 
               return (
-                <article key={session.id} className="admin-card">
-                  <div className="admin-card-header">
+                <article key={session.id} className="bg-white rounded-lg border border-gray-200 p-5">
+                  <div className="flex items-start justify-between mb-4">
                     <div className="flex min-w-0 items-start gap-3">
                       <button
                         type="button"
                         onClick={() => toggleSessionSelection(session.id)}
-                        className="admin-button-icon shrink-0"
+                        className="p-1 rounded hover:bg-gray-50 shrink-0"
                         title="Select session"
                       >
-                        {selectedSessions.has(session.id) ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
+                        {selectedSessions.has(session.id) ? <CheckSquare className="h-4 w-4 text-blue-600" /> : <Square className="h-4 w-4 text-gray-400" />}
                       </button>
 
-                      <div className="admin-stat-icon !h-12 !w-12 shrink-0">
+                      <div className="p-2 bg-gray-100 rounded-lg shrink-0">
                         {getStatusIcon(session.status)}
                       </div>
 
                       <div className="min-w-0">
-                        <h2 className="truncate text-lg font-semibold text-[#173A5E]">{session.user_name}</h2>
-                        <p className="break-all font-mono text-sm text-[#5E7791]">{session.client_ip}</p>
+                        <h2 className="truncate text-lg font-semibold text-gray-900">{session.user_name}</h2>
+                        <p className="break-all font-mono text-sm text-gray-600">{session.client_ip}</p>
                       </div>
                     </div>
 
@@ -387,7 +389,7 @@ const Sessions = () => {
                         <button
                           type="button"
                           onClick={() => kickSession(session.id, session.user_name)}
-                          className="admin-button-icon"
+                          className="p-1.5 rounded hover:bg-gray-50 text-gray-400 hover:text-gray-600"
                           title="Disconnect user"
                         >
                           <UserX className="h-4 w-4" />
@@ -397,7 +399,7 @@ const Sessions = () => {
                       <button
                         type="button"
                         onClick={() => deleteSession(session.id, session.user_name, session.status)}
-                        className="admin-button-icon admin-button-icon-danger"
+                        className="p-1.5 rounded hover:bg-red-50 text-red-400 hover:text-red-600"
                         title="Delete session"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -406,46 +408,46 @@ const Sessions = () => {
                   </div>
 
                   <div className="space-y-3">
-                    <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
+                    <div className="rounded-lg bg-gray-50 p-4">
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                          <div className="admin-stat-icon !h-10 !w-10">
-                            <Wifi className="h-4 w-4" />
+                          <div className="p-2 bg-white rounded-md">
+                            <Wifi className="h-4 w-4 text-gray-600" />
                           </div>
-                          <span className="text-sm text-[#5E7791]">Plan</span>
+                          <span className="text-sm text-gray-600">Plan</span>
                         </div>
-                        <span className="text-sm font-semibold text-[#173A5E]">{session.plan_name}</span>
+                        <span className="text-sm font-semibold text-gray-900">{session.plan_name}</span>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                        <p className="text-sm text-[#5E7791]">Duration</p>
-                        <p className="mt-1 font-semibold text-[#173A5E]">{formatDuration(session.start_at)}</p>
+                      <div className="rounded-lg bg-gray-50 p-4">
+                        <p className="text-sm text-gray-600">Duration</p>
+                        <p className="mt-1 font-semibold text-gray-900">{formatDuration(session.start_at)}</p>
                       </div>
-                      <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                        <p className="text-sm text-[#5E7791]">Time Left</p>
-                        <p className="mt-1 font-semibold text-[#173A5E]">{getTimeRemaining(session.expires_at)}</p>
+                      <div className="rounded-lg bg-gray-50 p-4">
+                        <p className="text-sm text-gray-600">Time Left</p>
+                        <p className="mt-1 font-semibold text-gray-900">{getTimeRemaining(session.expires_at)}</p>
                       </div>
-                      <div className="rounded-3xl border border-[#2F78C8]/12 bg-[#F4F8FD] p-4">
-                        <p className="text-sm text-[#5E7791]">Data Used</p>
-                        <p className="mt-1 font-semibold text-[#173A5E]">{formatBytes(session.bytes_used)}</p>
+                      <div className="rounded-lg bg-gray-50 p-4">
+                        <p className="text-sm text-gray-600">Data Used</p>
+                        <p className="mt-1 font-semibold text-gray-900">{formatBytes(session.bytes_used)}</p>
                       </div>
                     </div>
 
                     {session.bytes_quota ? (
-                      <div className="rounded-3xl border border-[#2F78C8]/12 bg-white p-4">
+                      <div className="rounded-lg bg-white border border-gray-200 p-4">
                         <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-                          <span className="text-[#5E7791]">Quota</span>
-                          <span className="font-semibold text-[#173A5E]">{formatBytes(session.bytes_quota)}</span>
+                          <span className="text-gray-600">Quota</span>
+                          <span className="font-semibold text-gray-900">{formatBytes(session.bytes_quota)}</span>
                         </div>
-                        <div className="h-3 overflow-hidden rounded-full bg-[#E7F1FB]">
+                        <div className="h-3 overflow-hidden rounded-full bg-gray-200">
                           <div
-                            className="h-full rounded-full bg-[linear-gradient(135deg,_#2F78C8,_#245F9F)]"
+                            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600"
                             style={{ width: `${usagePercent}%` }}
                           />
                         </div>
-                        <p className="mt-2 text-xs text-[#5E7791]">{Math.round(usagePercent)}% used</p>
+                        <p className="mt-2 text-xs text-gray-600">{Math.round(usagePercent)}% used</p>
                       </div>
                     ) : null}
                   </div>
